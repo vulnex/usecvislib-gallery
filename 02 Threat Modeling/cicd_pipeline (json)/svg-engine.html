@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+JqOnHq4T4mhltV4Nbz2+yD64F6bS/DSuHOd7v4f4L0='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta name="generator" content="USecVisLib 0.7.0">
+<title>CI/CD Pipeline</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2937; background: #f8fafc; }
+header { padding: 10px 16px; background: #0f172a; color: #f8fafc; }
+header h1 { margin: 0; font-size: 17px; }
+header p { margin: 2px 0 0; font-size: 12px; color: #94a3b8; }
+#bar { padding: 6px 16px; background: #fff; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+#bar .row, #bar .line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 3px 0; }
+[hidden] { display: none !important; }
+#bar .line-title { min-width: 80px; color: #64748b; }
+#bar .search { width: 220px; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 4px; }
+#bar .count { color: #64748b; }
+.btn, .chip, .close { border: 1px solid #cbd5e1; background: #fff; border-radius: 4px; padding: 2px 9px; cursor: pointer; font: inherit; }
+.chip { border-radius: 999px; font-size: 12px; }
+.chip.on { background: #2563eb; border-color: #2563eb; color: #fff; }
+.mode-chip { padding: 2px 9px; border-radius: 999px; background: #dbeafe; color: #1e3a8a; }
+.metric { padding: 2px 8px; border-radius: 4px; background: #eef2f7; font-size: 12px; }
+#bar .scenario { padding: 3px 6px; border-radius: 4px; background: #fef2f2; color: #7f1d1d; }
+#bar .scenario .metric { background: #fee2e2; }
+#bar .scenario .metric.better { background: #dcfce7; color: #14532d; }
+#details .btn.whatif-on { border-color: #f87171; color: #fca5a5; }
+#details .btn.small { margin-left: 6px; padding: 0 6px; font-size: 11px; }
+#details li.mitigated { text-decoration: line-through; color: #94a3b8; }
+main { display: flex; height: calc(100vh - 130px); min-height: 360px; }
+#view { position: relative; flex: 1; min-width: 0; overflow: hidden; background: #fff; cursor: grab; }
+#stage { transform-origin: 0 0; padding: 16px; }
+#stage svg { max-width: none; height: auto; display: block; }
+#details { width: 340px; overflow-y: auto; padding: 12px 16px; background: #0f172a; color: #e2e8f0; font-size: 13px; }
+#details .head { display: flex; justify-content: space-between; align-items: center; }
+#details .type { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; }
+#details h2 { margin: 2px 0 6px; font-size: 16px; }
+#details h3 { margin: 10px 0 2px; font-size: 13px; }
+#details .chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+#details .tag { padding: 1px 7px; border-radius: 999px; background: #334155; font-size: 11px; }
+#details .btn { background: #334155; color: #e2e8f0; border-color: #475569; font-size: 12px; }
+#details .close { background: transparent; color: #94a3b8; border: none; font-size: 18px; }
+#details .ref { background: transparent; border: none; padding: 0; color: #93c5fd; cursor: pointer; font: inherit; text-align: left; }
+#details .tag.ref { background: #334155; padding: 1px 7px; border-radius: 999px; font-size: 11px; }
+#details .ref:hover { text-decoration: underline; }
+#details ul.refs { list-style: none; padding-left: 0; }
+#details dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 10px; }
+#details dt { color: #94a3b8; }
+#details dd { margin: 0; word-break: break-word; }
+#details a { color: #93c5fd; }
+#details ul { margin: 0; padding-left: 18px; }
+#details .muted, #details .desc { color: #cbd5e1; white-space: pre-wrap; }
+#tip { position: fixed; z-index: 5; max-width: 280px; padding: 5px 8px; border-radius: 6px; background: rgba(15,23,42,.95); color: #f8fafc; font-size: 12px; pointer-events: none; }
+#tip strong { display: block; }
+#tip span { color: #94a3b8; }
+footer { padding: 4px 16px; font-size: 11px; color: #94a3b8; }
+header { display: flex; align-items: center; gap: 12px; }
+header .logo { max-height: 40px; max-width: 160px; }
+.classification { padding: 3px 16px; background: #b91c1c; color: #fff; font-weight: 700; text-align: center; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; }
+#findings { padding: 8px 16px 16px; background: #fff; border-top: 1px solid #e2e8f0; }
+#findings h2 { margin: 6px 0; font-size: 16px; }
+#findings h3 { margin: 14px 0 4px; font-size: 14px; }
+#findings .count, #findings .muted { color: #64748b; font-weight: normal; }
+#findings table { width: 100%; border-collapse: collapse; font-size: 13px; }
+#findings th, #findings td { padding: 4px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
+#findings th { background: #f1f5f9; }
+#findings tr[data-ref-id] { cursor: pointer; }
+#findings tr[data-ref-id]:hover, #findings tr[data-ref-id]:focus { background: #eff6ff; outline: none; }
+@media print {
+  #bar, #details, #tip { display: none !important; }
+  main { height: auto; }
+  #view { overflow: visible; }
+  #findings tr { break-inside: avoid; }
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/*
+ * VULNEX -Universal Security Visualization Library-
+ *
+ * File: usv_interactive.css
+ * Author: Simon Roses Femerling
+ * Created: 2026-11-26
+ * Last Modified: 2026-11-26
+ * Version: 0.7.0
+ * License: Apache-2.0
+ * Copyright (c) 2026 VULNEX. All rights reserved.
+ * https://www.vulnex.com
+ *
+ * State styles for usv_interactive.js [IV1.1]. Classes only: the core never
+ * restyles drawn geometry inline. Colours are custom properties so each
+ * theme (and the host page) can override them; dark sv_* themes get
+ * lighter accents.
+ */
+
+.usv-svg.usv-interactive {
+  --usv-accent: #2563eb;
+  --usv-hover: #60a5fa;
+  --usv-dim-opacity: 0.18;
+}
+
+.usv-svg.usv-interactive[data-usv-theme*='dark'],
+.usv-svg.usv-interactive[data-usv-theme*='neon'] {
+  --usv-accent: #93c5fd;
+  --usv-hover: #bfdbfe;
+  --usv-dim-opacity: 0.25;
+}
+
+.usv-svg.usv-interactive .usv-node,
+.usv-svg.usv-interactive .usv-edge,
+.usv-svg.usv-interactive .usv-hit {
+  cursor: pointer;
+}
+
+/* Hover: a soft outline that never moves geometry */
+.usv-svg.usv-interactive .usv-node.usv-hover > :first-child,
+.usv-svg.usv-interactive .usv-cluster.usv-hover > rect {
+  stroke: var(--usv-hover);
+  stroke-width: 2.5px;
+}
+
+.usv-svg.usv-interactive .usv-edge.usv-hover path {
+  stroke: var(--usv-hover);
+  stroke-width: 2.5px;
+}
+
+/* Selection */
+.usv-svg.usv-interactive .usv-node.usv-selected > :first-child,
+.usv-svg.usv-interactive .usv-cluster.usv-selected > rect,
+.usv-svg.usv-interactive .usv-phase.usv-selected > :first-child {
+  stroke: var(--usv-accent);
+  stroke-width: 3px;
+}
+
+.usv-svg.usv-interactive .usv-edge.usv-selected path {
+  stroke: var(--usv-accent);
+  stroke-width: 3px;
+}
+
+/* Keyboard focus ring (arrow keys) */
+.usv-svg.usv-interactive:focus {
+  outline: none;
+}
+
+.usv-svg.usv-interactive:focus-visible {
+  outline: 2px dashed var(--usv-accent);
+  outline-offset: -2px;
+}
+
+.usv-svg.usv-interactive .usv-node.usv-focus > :first-child {
+  stroke: var(--usv-accent);
+  stroke-width: 3px;
+  stroke-dasharray: 4 2;
+}
+
+/* Dim / highlight: search, filters, neighbour focus, paths */
+.usv-svg.usv-interactive .usv-dim {
+  opacity: var(--usv-dim-opacity);
+}
+
+.usv-svg.usv-interactive .usv-node.usv-hl > :first-child {
+  stroke: var(--usv-accent);
+  stroke-width: 2.5px;
+}
+
+.usv-svg.usv-interactive .usv-edge.usv-hl path,
+.usv-svg.usv-interactive .usv-rail.usv-hl path {
+  stroke: var(--usv-accent);
+  stroke-width: 2.5px;
+}
+
+/* Folded subtrees (attack trees): hidden in place, the layout never moves */
+.usv-svg.usv-interactive .usv-hidden {
+  display: none;
+}
+
+/* What-if: removed nodes and blocked edges, struck through */
+.usv-svg.usv-interactive {
+  --usv-removed: #dc2626;
+}
+
+.usv-svg.usv-interactive .usv-removed {
+  opacity: 0.45;
+}
+
+.usv-svg.usv-interactive .usv-edge.usv-removed path,
+.usv-svg.usv-interactive .usv-rail.usv-removed path {
+  stroke-dasharray: 3 3;
+}
+
+.usv-svg.usv-interactive .usv-strike {
+  stroke: var(--usv-removed);
+  stroke-width: 2px;
+  pointer-events: none;
+}
+
+/* Runtime badges: overlay values (STRIDE letters, scores) and "+N" folded */
+.usv-svg.usv-interactive .usv-ov-badge rect {
+  fill: var(--usv-accent);
+}
+
+.usv-svg.usv-interactive .usv-ov-badge text {
+  fill: #ffffff;
+  font: bold 10px sans-serif;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .usv-svg.usv-interactive .usv-node,
+  .usv-svg.usv-interactive .usv-edge,
+  .usv-svg.usv-interactive .usv-rail,
+  .usv-svg.usv-interactive .usv-cluster,
+  .usv-svg.usv-interactive .usv-badge,
+  .usv-svg.usv-interactive .usv-edge-label {
+    transition: opacity 120ms ease;
+  }
+}
+</style>
+</head>
+<body>
+<header><div><h1>CI/CD Pipeline</h1><p>ThreatModeling · Secure DevSecOps pipeline with SAST, DAST, container scanning, and automated deployments</p></div></header>
+<div id="bar"></div>
+<main><div id="view"><div id="stage"><svg xmlns="http://www.w3.org/2000/svg" width="2650" height="1196" viewBox="-44 -44 2650 1196" preserveAspectRatio="xMidYMid meet" class="usv-svg usv-dfd" data-usv-engine="svg" data-usv-module="dfd" data-usv-theme="sv_default"><defs><filter id="usv-shadow-0" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.2" stdDeviation="2.2" flood-color="#0f172a" flood-opacity="0.28" /></filter><marker id="usv-arrow-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#64748b" /></marker></defs><style type="text/css">
+.usv-dfd text { font-family: Helvetica Neue, Helvetica, Arial, sans-serif; }
+.usv-dfd .usv-node:hover rect, .usv-dfd .usv-node:hover polygon { stroke-width: 2.2; }
+</style><rect x="-44" y="-44" width="2650" height="1196" rx="0" fill="#f8fafc" stroke="none" stroke-width="0" /><g class="usv-cluster" data-cluster-id="developer_zone" data-group-id="developer_zone" data-label="Developer Workstation"><rect x="0" y="277" width="180" height="221" rx="10" fill="#fef2f2" stroke="#e74c3c" stroke-width="1.6" stroke-dasharray="7 4" /></g><g class="usv-cluster" data-cluster-id="external_services" data-group-id="external_services" data-label="External Services (Untrusted)"><rect x="1270" y="525" width="232" height="151" rx="10" fill="#fef2f2" stroke="#e74c3c" stroke-width="1.6" stroke-dasharray="7 4" /></g><g class="usv-cluster" data-cluster-id="trusted_external" data-group-id="trusted_external" data-label="Trusted External Services"><rect x="2017" y="361" width="203" height="151" rx="10" fill="#fef2f2" stroke="#e74c3c" stroke-width="1.6" stroke-dasharray="7 4" /></g><g class="usv-cluster" data-cluster-id="ci_zone" data-group-id="ci_zone" data-label="CI/CD Zone"><rect x="349" y="426" width="1109.5" height="83" rx="10" fill="#fef2f2" stroke="#e74c3c" stroke-width="1.6" stroke-dasharray="7 4" /></g><g class="usv-cluster" data-cluster-id="security_zone" data-group-id="security_zone" data-label="Security Scanning Zone"><rect x="2025" y="520" width="187" height="431" rx="10" fill="#fef2f2" stroke="#e74c3c" stroke-width="1.6" stroke-dasharray="7 4" /></g><g class="usv-cluster" data-cluster-id="deployment_zone" data-group-id="deployment_zone" data-label="Deployment Zone"><rect x="1668" y="328" width="194" height="151" rx="10" fill="#fef2f2" stroke="#e74c3c" stroke-width="1.6" stroke-dasharray="7 4" /></g><g class="usv-cluster" data-cluster-id="secrets_zone" data-group-id="secrets_zone" data-label="Secrets Management Zone"><rect x="901" y="903" width="209" height="81" rx="10" fill="#fef2f2" stroke="#e74c3c" stroke-width="1.6" stroke-dasharray="7 4" /></g><g class="usv-cluster" data-cluster-id="data_zone" data-group-id="data_zone" data-label="Data Zone"><rect x="2367" y="169" width="195" height="501" rx="10" fill="#fef2f2" stroke="#e74c3c" stroke-width="1.6" stroke-dasharray="7 4" /></g><g class="usv-edge usv-edge--dataflow" data-from="developer" data-to="source_control"><path d="M 147.72 470.57 C 202.98 472.08 286.87 474.38 346.71 476.02 L 356.85 476.3" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="security_engineer" data-to="sast_scanner"><path d="M 99.57 308.4 C 131.88 238.54 248.59 15 419 15 C 419 15 419 15 1191 15 C 1330.7 15 1380.6 -8.2 1502 61 C 1593.4 113.15 1612.4 147.11 1651 245 C 1670.7 294.95 1637 442.19 1668 486 C 1722.3 562.67 1779.8 524.43 1862 570 C 1935.2 610.6 1942.4 639.06 2017 677 C 2026.6 681.88 2037 686.36 2047.4 690.37 L 2057 693.92" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="platform_admin" data-to="ci_orchestrator"><path d="M 154.79 403.21 C 254.23 410.33 451.07 426.92 616 456 C 620.77 456.84 625.67 457.79 630.59 458.81 L 640.7 461" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="source_control" data-to="ci_orchestrator"><path d="M 483.08 478 C 526.4 478 584.45 478 630.38 478 L 640.59 478" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="ci_orchestrator" data-to="build_agent"><path d="M 772.31 478.44 C 821.07 478.76 887.71 479.21 937.09 479.55 L 947.35 479.62" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="build_agent" data-to="external_deps"><path d="M 1042.7 500.58 C 1092.7 528.42 1186.2 578.46 1270 612 C 1280 615.99 1290.6 619.8 1301.2 623.33 L 1310.9 626.49" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="build_agent" data-to="sast_scanner"><path d="M 1021.8 500.58 C 1043 528.13 1083.8 577.32 1127 610 C 1183.9 653.05 1200.9 665.13 1270 683 C 1550.1 755.46 1899.7 733.71 2046.7 719.73 L 2056.9 718.74" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="build_agent" data-to="sca_scanner"><path d="M 1012.9 500.65 C 1026.7 542.09 1063.5 635.7 1127 686 C 1271.3 800.28 1851.3 838.98 2049.9 849.03 L 2059.9 849.53" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="build_agent" data-to="secret_scanner"><path d="M 1010.1 500.73 C 1019.8 550.62 1051.2 678.51 1127 750 C 1385.8 994.02 1860.4 958.44 2042.8 933.85 L 2052.9 932.47" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="build_agent" data-to="artifact_builder"><path d="M 1063.9 479.7 C 1129.7 479.35 1237.6 478.78 1309.8 478.4 L 1320.2 478.34" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="artifact_builder" data-to="container_scanner"><path d="M 1448.9 498.52 C 1466.2 504.51 1484.9 511.26 1502 518 C 1735 609.96 1784.1 654.66 2017 747 C 2026.3 750.69 2036.2 754.39 2045.9 757.93 L 2055.6 761.41" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="artifact_builder" data-to="signing_service"><path d="M 1450.5 461.38 C 1516.6 444.23 1619.6 417.5 1689.3 399.39 L 1699.3 396.79" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="signing_service" data-to="signing_keys"><path d="M 1830.7 368.74 C 1919.1 355.16 2082.4 336.56 2220 357 C 2254.1 362.07 2337.1 388.46 2396.7 408.29 L 2406.5 411.54" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="artifact_builder" data-to="artifact_registry"><path d="M 1412.9 457.32 C 1460.6 421.4 1565.6 348.67 1668 321 C 1905.3 256.87 1974.5 275.76 2220 288 C 2278 290.89 2300.1 271.31 2350 301 C 2361.5 307.87 2356.4 317.75 2367 326 C 2372.9 330.59 2379.5 334.61 2386.3 338.13 L 2395.8 342.63" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="deployment_controller" data-to="artifact_registry"><path d="M 1827.6 429.42 C 1839.2 425.03 1851.1 420.15 1862 415 C 1869.9 411.26 1871.4 409.4 1879 405 C 1940.1 369.53 1948.7 344.17 2017 326 C 2143 292.48 2295.6 317.9 2385.8 339.42 L 2395.7 341.82" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="deployment_controller" data-to="cloud_provider"><path d="M 1854.1 440.71 C 1913 434.5 1989.5 426.44 2044.8 420.61 L 2054.8 419.55" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="deployment_controller" data-to="policy_engine"><path d="M 1795 470.66 C 1815 485.63 1841.6 507.03 1862 529 C 1870.9 538.57 1868.1 545.72 1879 553 C 1924.8 583.75 1954.7 549.4 2000 581 C 2011.3 588.9 2006.1 598.49 2017 607 C 2026.8 614.69 2038.5 620.77 2050.3 625.54 L 2059.8 629.1" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="deployment_controller" data-to="dast_scanner"><path d="M 1816.6 470.55 C 1836 478.2 1858.4 486.78 1879 494 C 1932.2 512.68 1946.4 514.44 2000 532 C 2015.6 537.12 2032.4 542.76 2048.2 548.15 L 2057.9 551.46" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="ci_orchestrator" data-to="secrets_manager"><path d="M 720.45 498.8 C 767.74 574.74 931.15 837.19 986.22 925.64 L 991.65 934.36" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="secrets_manager" data-to="secrets_store"><path d="M 1076 964.43 C 1151.7 973.87 1276.5 987 1384.5 987 C 1384.5 987 1384.5 987 2119 987 C 2244.7 987 2298.3 938.52 2350 824 C 2370 779.71 2337.6 644.67 2367 606 C 2374.5 596.1 2385.1 588.99 2396.6 583.89 L 2405.9 580.22" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="sast_scanner" data-to="scan_results_db"><path d="M 2179.1 699.48 C 2193.7 694.32 2208.4 687.09 2220 677 C 2232.5 666.19 2226.7 656.86 2237 644 C 2284 585.43 2301.8 573.36 2367 536 C 2373.6 532.2 2380.7 528.69 2388 525.48 L 2397.2 521.57" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="sca_scanner" data-to="scan_results_db"><path d="M 2176.2 838.74 C 2231.9 822.42 2313.4 788.66 2350 725 C 2371 688.45 2341.3 569.41 2367 536 C 2369.2 533.18 2371.6 530.58 2374.2 528.19 L 2382.6 521.64" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="container_scanner" data-to="scan_results_db"><path d="M 2194.2 764.39 C 2203.6 759.85 2212.6 754.15 2220 747 C 2235.1 732.44 2221.8 717.43 2237 703 C 2275.3 666.62 2316.3 706.68 2350 666 C 2387.2 621.14 2330.5 581.44 2367 536 C 2369.4 532.97 2372.1 530.21 2375.1 527.68 L 2383.3 521.54" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="ci_orchestrator" data-to="pipeline_config"><path d="M 708.16 498.71 C 712.64 602.39 747 1060 1004.5 1060 C 1004.5 1060 1004.5 1060 2119 1060 C 2229.3 1060 2273.6 1048.65 2350 969 C 2432 883.48 2455 735.83 2461.2 671.95 L 2462.2 661.73" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="source_control" data-to="git_repo"><path d="M 467.03 457.41 C 652.69 375.08 1347.8 74 1584 74 C 1584 74 1584 74 2119 74 C 2240.2 74 2367.5 151.88 2427.8 194.27 L 2436.2 200.25" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="ci_orchestrator" data-to="audit_log"><path d="M 772.46 462.52 C 780.71 460.62 789.05 458.74 797 457 C 1326.7 341.07 1457.8 245.38 2000 254 C 2155.7 256.48 2195.5 251.49 2350 271 C 2360.2 272.28 2370.8 273.85 2381.3 275.54 L 2391.3 277.19" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="deployment_controller" data-to="monitoring_saas"><path d="M 1854.1 458.28 C 1911.3 463.66 1985 470.59 2039.9 475.75 L 2049.9 476.69" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--dataflow" data-from="container_registry_ext" data-to="artifact_builder"><path d="M 1385.5 556.49 C 1385.5 542.77 1385.5 524.48 1385.5 509 L 1385.5 498.83" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-node usv-node--external" data-kind="external" data-label="Developer" data-node-id="developer"><rect x="31.5" y="448.57" width="116" height="40.85" rx="10" fill="#5c7784" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="89.5" y="472.57" text-anchor="middle" font-size="13" fill="#ffffff">Developer</text></g><g class="usv-node usv-node--external" data-kind="external" data-label="Security Engineer" data-node-id="security_engineer"><rect x="16.22" y="308.57" width="146.56" height="40.85" rx="10" fill="#5c7784" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="89.5" y="332.57" text-anchor="middle" font-size="13" fill="#ffffff">Security Engineer</text></g><g class="usv-node usv-node--external" data-kind="external" data-label="Platform Admin" data-node-id="platform_admin"><rect x="24.49" y="378.57" width="130.01" height="40.85" rx="10" fill="#5c7784" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="89.5" y="402.57" text-anchor="middle" font-size="13" fill="#ffffff">Platform Admin</text></g><g class="usv-node usv-node--external" data-kind="external" data-label="External Dependencies" data-node-id="external_deps"><rect x="1295.16" y="626.58" width="180.68" height="40.85" rx="10" fill="#5c7784" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="1385.5" y="650.58" text-anchor="middle" font-size="13" fill="#ffffff">External Dependencies</text></g><g class="usv-node usv-node--external" data-kind="external" data-label="External Container Registry" data-node-id="container_registry_ext"><rect x="1280.86" y="556.58" width="209.28" height="40.85" rx="10" fill="#5c7784" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="1385.5" y="580.58" text-anchor="middle" font-size="13" fill="#ffffff">External Container Registry</text></g><g class="usv-node usv-node--external" data-kind="external" data-label="Cloud Provider" data-node-id="cloud_provider"><rect x="2054.97" y="392.57" width="126.05" height="40.85" rx="10" fill="#5c7784" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="2118" y="416.57" text-anchor="middle" font-size="13" fill="#ffffff">Cloud Provider</text></g><g class="usv-node usv-node--external" data-kind="external" data-label="Monitoring SaaS" data-node-id="monitoring_saas"><rect x="2049.96" y="462.57" width="136.09" height="40.85" rx="10" fill="#5c7784" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="2118" y="486.57" text-anchor="middle" font-size="13" fill="#ffffff">Monitoring SaaS</text></g><g class="usv-node usv-node--process" data-kind="process" data-label="Source Control" data-node-id="source_control"><rect x="357.16" y="457.57" width="125.68" height="40.85" rx="20.42" fill="#2f8f4e" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="420" y="481.57" text-anchor="middle" font-size="13" fill="#ffffff">Source Control</text></g><g class="usv-node usv-node--process" data-kind="process" data-label="CI Orchestrator" data-node-id="ci_orchestrator"><rect x="641.22" y="457.57" width="130.56" height="40.85" rx="20.42" fill="#2f8f4e" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="706.5" y="481.57" text-anchor="middle" font-size="13" fill="#ffffff">CI Orchestrator</text></g><g class="usv-node usv-node--process" data-kind="process" data-label="Build Agent" data-node-id="build_agent"><rect x="947.5" y="459.57" width="116" height="40.85" rx="20.42" fill="#2f8f4e" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="1005.5" y="483.57" text-anchor="middle" font-size="13" fill="#ffffff">Build Agent</text></g><g class="usv-node usv-node--process" data-kind="process" data-label="SAST Scanner" data-node-id="sast_scanner"><rect x="2056.98" y="691.58" width="122.04" height="40.85" rx="20.42" fill="#2f8f4e" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="2118" y="715.58" text-anchor="middle" font-size="13" fill="#ffffff">SAST Scanner</text></g><g class="usv-node usv-node--process" data-kind="process" data-label="SCA Scanner" data-node-id="sca_scanner"><rect x="2060" y="831.58" width="116" height="40.85" rx="20.42" fill="#2f8f4e" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="2118" y="855.58" text-anchor="middle" font-size="13" fill="#ffffff">SCA Scanner</text></g><g class="usv-node usv-node--process" data-kind="process" data-label="Secret Scanner" data-node-id="secret_scanner"><rect x="2053" y="901.58" width="130.01" height="40.85" rx="20.42" fill="#2f8f4e" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="2118" y="925.58" text-anchor="middle" font-size="13" fill="#ffffff">Secret Scanner</text></g><g class="usv-node usv-node--process" data-kind="process" data-label="Container Scanner" data-node-id="container_scanner"><rect x="2041.94" y="761.58" width="152.12" height="40.85" rx="20.42" fill="#2f8f4e" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="2118" y="785.58" text-anchor="middle" font-size="13" fill="#ffffff">Container Scanner</text></g><g class="usv-node usv-node--process" data-kind="process" data-label="DAST Scanner" data-node-id="dast_scanner"><rect x="2056.54" y="551.58" width="122.91" height="40.85" rx="20.42" fill="#2f8f4e" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="2118" y="575.58" text-anchor="middle" font-size="13" fill="#ffffff">DAST Scanner</text></g><g class="usv-node usv-node--process" data-kind="process" data-label="Artifact Builder" data-node-id="artifact_builder"><rect x="1320.63" y="457.57" width="129.74" height="40.85" rx="20.42" fill="#2f8f4e" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="1385.5" y="481.57" text-anchor="middle" font-size="13" fill="#ffffff">Artifact Builder</text></g><g class="usv-node usv-node--process" data-kind="process" data-label="Signing Service" data-node-id="signing_service"><rect x="1699.46" y="359.57" width="131.09" height="40.85" rx="20.42" fill="#2f8f4e" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="1765" y="383.57" text-anchor="middle" font-size="13" fill="#ffffff">Signing Service</text></g><g class="usv-node usv-node--process" data-kind="process" data-label="Deployment Controller" data-node-id="deployment_controller"><rect x="1675.84" y="429.57" width="178.31" height="40.85" rx="20.42" fill="#2f8f4e" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="1765" y="453.57" text-anchor="middle" font-size="13" fill="#ffffff">Deployment Controller</text></g><g class="usv-node usv-node--process" data-kind="process" data-label="Policy Engine" data-node-id="policy_engine"><rect x="2059.95" y="621.58" width="116.11" height="40.85" rx="20.42" fill="#2f8f4e" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="2118" y="645.58" text-anchor="middle" font-size="13" fill="#ffffff">Policy Engine</text></g><g class="usv-node usv-node--process" data-kind="process" data-label="Secrets Manager" data-node-id="secrets_manager"><rect x="935.21" y="934.58" width="140.58" height="40.85" rx="20.42" fill="#2f8f4e" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="1005.5" y="958.58" text-anchor="middle" font-size="13" fill="#ffffff">Secrets Manager</text></g><g class="usv-node usv-node--datastore" data-kind="datastore" data-label="Git Repository" data-node-id="git_repo"><g class="usv-cylinder"><path d="M 2403.04 207.11 A 61.46 6.54 0 0 1 2525.96 207.11 L 2525.96 234.89 A 61.46 6.54 0 0 1 2403.04 234.89 Z" fill="#2f5f8a" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><path d="M 2403.04 207.11 A 61.46 6.54 0 0 0 2525.96 207.11" fill="none" stroke="#1e293b" stroke-width="1" /></g><text x="2464.5" y="227.84" text-anchor="middle" font-size="13" fill="#ffffff">Git Repository</text></g><g class="usv-node usv-node--datastore" data-kind="datastore" data-label="Artifact Registry" data-node-id="artifact_registry"><g class="usv-cylinder"><path d="M 2396.2 347.11 A 68.3 6.54 0 0 1 2532.8 347.11 L 2532.8 374.89 A 68.3 6.54 0 0 1 2396.2 374.89 Z" fill="#2f5f8a" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><path d="M 2396.2 347.11 A 68.3 6.54 0 0 0 2532.8 347.11" fill="none" stroke="#1e293b" stroke-width="1" /></g><text x="2464.5" y="367.84" text-anchor="middle" font-size="13" fill="#ffffff">Artifact Registry</text></g><g class="usv-node usv-node--datastore" data-kind="datastore" data-label="Secrets Store" data-node-id="secrets_store"><g class="usv-cylinder"><path d="M 2405.87 557.11 A 58.63 6.54 0 0 1 2523.13 557.11 L 2523.13 584.89 A 58.63 6.54 0 0 1 2405.87 584.89 Z" fill="#2f5f8a" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><path d="M 2405.87 557.11 A 58.63 6.54 0 0 0 2523.13 557.11" fill="none" stroke="#1e293b" stroke-width="1" /></g><text x="2464.5" y="577.84" text-anchor="middle" font-size="13" fill="#ffffff">Secrets Store</text></g><g class="usv-node usv-node--datastore" data-kind="datastore" data-label="Scan Results Database" data-node-id="scan_results_db"><g class="usv-cylinder"><path d="M 2374.86 487.11 A 89.64 6.54 0 0 1 2554.14 487.11 L 2554.14 514.89 A 89.64 6.54 0 0 1 2374.86 514.89 Z" fill="#2f5f8a" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><path d="M 2374.86 487.11 A 89.64 6.54 0 0 0 2554.14 487.11" fill="none" stroke="#1e293b" stroke-width="1" /></g><text x="2464.5" y="507.84" text-anchor="middle" font-size="13" fill="#ffffff">Scan Results Database</text></g><g class="usv-node usv-node--datastore" data-kind="datastore" data-label="Pipeline Configuration" data-node-id="pipeline_config"><g class="usv-cylinder"><path d="M 2378.11 627.11 A 86.39 6.54 0 0 1 2550.89 627.11 L 2550.89 654.89 A 86.39 6.54 0 0 1 2378.11 654.89 Z" fill="#2f5f8a" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><path d="M 2378.11 627.11 A 86.39 6.54 0 0 0 2550.89 627.11" fill="none" stroke="#1e293b" stroke-width="1" /></g><text x="2464.5" y="647.84" text-anchor="middle" font-size="13" fill="#ffffff">Pipeline Configuration</text></g><g class="usv-node usv-node--datastore" data-kind="datastore" data-label="Signing Keys" data-node-id="signing_keys"><g class="usv-cylinder"><path d="M 2406.5 417.11 A 58 6.54 0 0 1 2522.5 417.11 L 2522.5 444.89 A 58 6.54 0 0 1 2406.5 444.89 Z" fill="#2f5f8a" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><path d="M 2406.5 417.11 A 58 6.54 0 0 0 2522.5 417.11" fill="none" stroke="#1e293b" stroke-width="1" /></g><text x="2464.5" y="437.84" text-anchor="middle" font-size="13" fill="#ffffff">Signing Keys</text></g><g class="usv-node usv-node--datastore" data-kind="datastore" data-label="Pipeline Audit Log" data-node-id="audit_log"><g class="usv-cylinder"><path d="M 2391.5 277.11 A 73 6.54 0 0 1 2537.5 277.11 L 2537.5 304.89 A 73 6.54 0 0 1 2391.5 304.89 Z" fill="#2f5f8a" stroke="#1e293b" stroke-width="1" filter="url(#usv-shadow-0)" /><path d="M 2391.5 277.11 A 73 6.54 0 0 0 2537.5 277.11" fill="none" stroke="#1e293b" stroke-width="1" /></g><text x="2464.5" y="297.84" text-anchor="middle" font-size="13" fill="#ffffff">Pipeline Audit Log</text></g><g class="usv-label usv-label--cluster" data-cluster-id="developer_zone"><text x="10" y="291" text-anchor="start" font-size="12" fill="#fef2f2" font-weight="bold" stroke="#fef2f2" stroke-width="4.8" stroke-linejoin="round">Developer Workstation</text><text x="10" y="291" text-anchor="start" font-size="12" fill="#b91c1c" font-weight="bold">Developer Workstation</text></g><g class="usv-label usv-label--cluster" data-cluster-id="external_services"><text x="1280" y="539" text-anchor="start" font-size="12" fill="#fef2f2" font-weight="bold" stroke="#fef2f2" stroke-width="4.8" stroke-linejoin="round">External Services (Untrusted)</text><text x="1280" y="539" text-anchor="start" font-size="12" fill="#b91c1c" font-weight="bold">External Services (Untrusted)</text></g><g class="usv-label usv-label--cluster" data-cluster-id="trusted_external"><text x="2027" y="375" text-anchor="start" font-size="12" fill="#fef2f2" font-weight="bold" stroke="#fef2f2" stroke-width="4.8" stroke-linejoin="round">Trusted External Services</text><text x="2027" y="375" text-anchor="start" font-size="12" fill="#b91c1c" font-weight="bold">Trusted External Services</text></g><g class="usv-label usv-label--cluster" data-cluster-id="ci_zone"><text x="359" y="440" text-anchor="start" font-size="12" fill="#fef2f2" font-weight="bold" stroke="#fef2f2" stroke-width="4.8" stroke-linejoin="round">CI/CD Zone</text><text x="359" y="440" text-anchor="start" font-size="12" fill="#b91c1c" font-weight="bold">CI/CD Zone</text></g><g class="usv-label usv-label--cluster" data-cluster-id="security_zone"><text x="2035" y="534" text-anchor="start" font-size="12" fill="#fef2f2" font-weight="bold" stroke="#fef2f2" stroke-width="4.8" stroke-linejoin="round">Security Scanning Zone</text><text x="2035" y="534" text-anchor="start" font-size="12" fill="#b91c1c" font-weight="bold">Security Scanning Zone</text></g><g class="usv-label usv-label--cluster" data-cluster-id="deployment_zone"><text x="1678" y="342" text-anchor="start" font-size="12" fill="#fef2f2" font-weight="bold" stroke="#fef2f2" stroke-width="4.8" stroke-linejoin="round">Deployment Zone</text><text x="1678" y="342" text-anchor="start" font-size="12" fill="#b91c1c" font-weight="bold">Deployment Zone</text></g><g class="usv-label usv-label--cluster" data-cluster-id="secrets_zone"><text x="911" y="917" text-anchor="start" font-size="12" fill="#fef2f2" font-weight="bold" stroke="#fef2f2" stroke-width="4.8" stroke-linejoin="round">Secrets Management Zone</text><text x="911" y="917" text-anchor="start" font-size="12" fill="#b91c1c" font-weight="bold">Secrets Management Zone</text></g><g class="usv-label usv-label--cluster" data-cluster-id="data_zone"><text x="2430.49" y="183" text-anchor="start" font-size="12" fill="#fef2f2" font-weight="bold" stroke="#fef2f2" stroke-width="4.8" stroke-linejoin="round">Data Zone</text><text x="2430.49" y="183" text-anchor="start" font-size="12" fill="#b91c1c" font-weight="bold">Data Zone</text></g><text x="-22" y="-19.8" text-anchor="start" font-size="15" font-weight="600" fill="#111827" opacity="0.65" letter-spacing="0.4">CI/CD Pipeline</text><g class="usv-edge-label" data-from="developer" data-to="source_control"><text x="264.5" y="469.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Git Push (SSH/HTTPS)</text><text x="264.5" y="469.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Git Push (SSH/HTTPS)</text></g><g class="usv-edge-label" data-from="security_engineer" data-to="sast_scanner"><text x="1005.5" y="11.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Review Findings</text><text x="1005.5" y="11.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Review Findings</text></g><g class="usv-edge-label" data-from="platform_admin" data-to="ci_orchestrator"><text x="420" y="417.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Pipeline Config</text><text x="420" y="417.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Pipeline Config</text></g><g class="usv-edge-label" data-from="source_control" data-to="ci_orchestrator"><text x="562" y="474.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Webhook Trigger</text><text x="562" y="474.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Webhook Trigger</text></g><g class="usv-edge-label" data-from="ci_orchestrator" data-to="build_agent"><text x="840.5" y="475.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Build Job</text><text x="840.5" y="475.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Build Job</text></g><g class="usv-edge-label" data-from="build_agent" data-to="external_deps"><text x="1190" y="544.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Fetch Dependencies</text><text x="1190" y="544.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Fetch Dependencies</text></g><g class="usv-edge-label" data-from="build_agent" data-to="sast_scanner"><text x="1585" y="721.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Source Analysis</text><text x="1585" y="721.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Source Analysis</text></g><g class="usv-edge-label" data-from="build_agent" data-to="sca_scanner"><text x="1585" y="796.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Dependency Analysis</text><text x="1585" y="796.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Dependency Analysis</text></g><g class="usv-edge-label" data-from="build_agent" data-to="secret_scanner"><text x="1585" y="926.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Secret Detection</text><text x="1585" y="926.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Secret Detection</text></g><g class="usv-edge-label" data-from="build_agent" data-to="artifact_builder"><text x="1190" y="475.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Build Artifacts</text><text x="1190" y="475.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Build Artifacts</text></g><g class="usv-edge-label" data-from="artifact_builder" data-to="container_scanner"><text x="1765" y="587.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Image Scan</text><text x="1765" y="587.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Image Scan</text></g><g class="usv-edge-label" data-from="artifact_builder" data-to="signing_service"><text x="1585" y="408.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Sign Artifacts</text><text x="1585" y="408.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Sign Artifacts</text></g><g class="usv-edge-label" data-from="signing_service" data-to="signing_keys"><text x="2118" y="344.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Key Access</text><text x="2118" y="344.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Key Access</text></g><g class="usv-edge-label" data-from="artifact_builder" data-to="artifact_registry"><text x="1939.5" y="272.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Push Artifacts</text><text x="1939.5" y="272.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Push Artifacts</text></g><g class="usv-edge-label" data-from="deployment_controller" data-to="artifact_registry"><text x="2118" y="306.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Pull Artifacts</text><text x="2118" y="306.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Pull Artifacts</text></g><g class="usv-edge-label" data-from="deployment_controller" data-to="cloud_provider"><text x="1939.5" y="423.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Deploy Resources</text><text x="1939.5" y="423.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Deploy Resources</text></g><g class="usv-edge-label" data-from="deployment_controller" data-to="policy_engine"><text x="1939.5" y="549.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Policy Check</text><text x="1939.5" y="549.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Policy Check</text></g><g class="usv-edge-label" data-from="deployment_controller" data-to="dast_scanner"><text x="1939.5" y="490.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Trigger DAST</text><text x="1939.5" y="490.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Trigger DAST</text></g><g class="usv-edge-label" data-from="ci_orchestrator" data-to="secrets_manager"><text x="840.5" y="629.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Fetch Secrets</text><text x="840.5" y="629.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Fetch Secrets</text></g><g class="usv-edge-label" data-from="secrets_manager" data-to="secrets_store"><text x="1765" y="983.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Secret Retrieval</text><text x="1765" y="983.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Secret Retrieval</text></g><g class="usv-edge-label" data-from="sast_scanner" data-to="scan_results_db"><text x="2293.5" y="543.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Store Findings</text><text x="2293.5" y="543.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Store Findings</text></g><g class="usv-edge-label" data-from="sca_scanner" data-to="scan_results_db"><text x="2293.5" y="721.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Store SCA Results</text><text x="2293.5" y="721.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Store SCA Results</text></g><g class="usv-edge-label" data-from="container_scanner" data-to="scan_results_db"><text x="2293.5" y="662.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Store Image Scan</text><text x="2293.5" y="662.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Store Image Scan</text></g><g class="usv-edge-label" data-from="ci_orchestrator" data-to="pipeline_config"><text x="1585" y="1056.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Read Config</text><text x="1585" y="1056.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Read Config</text></g><g class="usv-edge-label" data-from="source_control" data-to="git_repo"><text x="1385.5" y="79.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Git Storage</text><text x="1385.5" y="79.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Git Storage</text></g><g class="usv-edge-label" data-from="ci_orchestrator" data-to="audit_log"><text x="1585" y="263.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Pipeline Audit</text><text x="1585" y="263.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Pipeline Audit</text></g><g class="usv-edge-label" data-from="deployment_controller" data-to="monitoring_saas"><text x="1939.5" y="457.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Deployment Events</text><text x="1939.5" y="457.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Deployment Events</text></g><g class="usv-edge-label" data-from="container_registry_ext" data-to="artifact_builder"><text x="1375" y="531.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">Base Images</text><text x="1375" y="531.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">Base Images</text></g><g class="usv-legend"><rect x="0" y="1115.41" width="17.68" height="11.05" rx="3" fill="#5c7784" stroke="#1e293b" stroke-width="1.2" /><text x="23.2" y="1124.8" text-anchor="start" font-size="11.05" fill="#111827">External entity</text><rect x="127.23" y="1115.41" width="17.68" height="11.05" rx="3" fill="#2f8f4e" stroke="#1e293b" stroke-width="1.2" /><text x="150.43" y="1124.8" text-anchor="start" font-size="11.05" fill="#111827">Process</text><rect x="214.72" y="1115.41" width="17.68" height="11.05" rx="3" fill="#2f5f8a" stroke="#1e293b" stroke-width="1.2" /><text x="237.93" y="1124.8" text-anchor="start" font-size="11.05" fill="#111827">Data store</text><rect x="318.09" y="1115.41" width="17.68" height="11.05" rx="3" fill="#fef2f2" stroke="#e74c3c" stroke-width="1.2" stroke-dasharray="4 2" /><text x="341.3" y="1124.8" text-anchor="start" font-size="11.05" fill="#111827">Trust boundary</text><path d="M 447.92 1120.93 L 476.65 1120.93" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" /><text x="482.18" y="1124.8" text-anchor="start" font-size="11.05" fill="#111827">Data flow</text></g></svg></div></div><aside id="details" hidden></aside></main>
+<div id="tip" hidden></div>
+<footer>Interactive export by USecVisLib 0.7.0 (VULNEX). Works offline; nothing is loaded from the network.</footer>
+<script type="application/json" id="usv-model">{"version":1,"module":"dfd","title":"CI/CD Pipeline","metadata":{"description":"Secure DevSecOps pipeline with SAST, DAST, container scanning, and automated deployments","version":"1.0.0","author":"VULNEX","date":"2025-12-25","last_modified":"2025-12-25","type":"Threat Model"},"nodes":{"developer":{"label":"Developer","kind":"external","group":"developer_zone","facets":{"stride":["R"]},"description":"Software developer committing code","fields":[{"label":"Trusted","value":"yes"},{"label":"Admin","value":"no"}],"lists":[{"label":"Threats","items":["R · Developer could deny performing actions (CVSS 5.3)"]},{"label":"Mitigations","items":["Implement comprehensive audit logging"]}]},"security_engineer":{"label":"Security Engineer","kind":"external","group":"developer_zone","facets":{"stride":["R"]},"description":"Security team member reviewing findings","fields":[{"label":"Trusted","value":"yes"},{"label":"Admin","value":"no"}],"lists":[{"label":"Threats","items":["R · Security Engineer could deny performing actions (CVSS 5.3)"]},{"label":"Mitigations","items":["Implement comprehensive audit logging"]}]},"platform_admin":{"label":"Platform Admin","kind":"external","group":"developer_zone","facets":{"stride":["S","R"]},"description":"DevOps/Platform administrator","fields":[{"label":"Trusted","value":"yes"},{"label":"Admin","value":"yes"}],"lists":[{"label":"Threats","items":["S · CRITICAL: Admin user Platform Admin could be impersonated (CVSS 9.8)","R · Platform Admin could deny performing actions (CVSS 5.3)"]},{"label":"Mitigations","items":["Implement MFA and privileged access management","Implement comprehensive audit logging"]}]},"external_deps":{"label":"External Dependencies","kind":"external","group":"external_services","facets":{"stride":["S","T","R"]},"description":"Public package registries (npm, PyPI, Maven)","fields":[{"label":"Trusted","value":"no"}],"lists":[{"label":"Threats","items":["S · Untrusted entity External Dependencies could be spoofed (CVSS 7.5)","T · Malicious package injection via compromised dependency (CVSS 10.0)","R · External Dependencies could deny performing actions (CVSS 5.3)"]},{"label":"Mitigations","items":["Implement strong authentication","Use SCA scanning, lock file validation, private registry mirroring","Implement comprehensive audit logging"]}]},"container_registry_ext":{"label":"External Container Registry","kind":"external","group":"external_services","facets":{"stride":["S","R"]},"description":"Docker Hub and other public registries","fields":[{"label":"Trusted","value":"no"}],"lists":[{"label":"Threats","items":["S · Untrusted entity External Container Registry could be spoofed (CVSS 7.5)","R · External Container Registry could deny performing actions (CVSS 5.3)"]},{"label":"Mitigations","items":["Implement strong authentication","Implement comprehensive audit logging"]}]},"cloud_provider":{"label":"Cloud Provider","kind":"external","group":"trusted_external","facets":{"stride":["R"]},"description":"AWS/GCP/Azure infrastructure APIs","fields":[{"label":"Trusted","value":"yes"}],"lists":[{"label":"Threats","items":["R · Cloud Provider could deny performing actions (CVSS 5.3)"]},{"label":"Mitigations","items":["Implement comprehensive audit logging"]}]},"monitoring_saas":{"label":"Monitoring SaaS","kind":"external","group":"trusted_external","facets":{"stride":["R"]},"description":"External monitoring and alerting (Datadog, PagerDuty)","fields":[{"label":"Trusted","value":"yes"}],"lists":[{"label":"Threats","items":["R · Monitoring SaaS could deny performing actions (CVSS 5.3)"]},{"label":"Mitigations","items":["Implement comprehensive audit logging"]}]},"source_control":{"label":"Source Control","kind":"process","group":"ci_zone","facets":{"stride":["I","D"]},"description":"Git repository with branch protection","fields":[{"label":"Server","value":"yes"},{"label":"Sanitizes input","value":"yes"},{"label":"Access control","value":"yes"},{"label":"Authenticates source","value":"yes"},{"label":"Hardened","value":"yes"}],"lists":[{"label":"Threats","items":["I · Secrets committed to source code repository (CVSS 6.5)","D · Source Control may not handle resource exhaustion (CVSS 7.5)"]},{"label":"Mitigations","items":["Pre-commit hooks, secret scanning, credential rotation","Implement rate limiting and resource quotas"]}]},"ci_orchestrator":{"label":"CI Orchestrator","kind":"process","group":"ci_zone","facets":{"stride":["T"]},"description":"Jenkins/GitHub Actions/GitLab CI pipeline controller","fields":[{"label":"Server","value":"yes"},{"label":"Sanitizes input","value":"yes"},{"label":"Access control","value":"yes"},{"label":"Authenticates source","value":"yes"},{"label":"Handles resource consumption","value":"yes"},{"label":"Hardened","value":"yes"}],"lists":[{"label":"Threats","items":["T · Pipeline configuration injection attack (CVSS 9.9)"]},{"label":"Mitigations","items":["Validate pipeline configs, use signed configs, least privilege"]}]},"build_agent":{"label":"Build Agent","kind":"process","group":"ci_zone","facets":{"stride":["E"]},"description":"Ephemeral build agents for compilation","fields":[{"label":"Server","value":"yes"},{"label":"Sanitizes input","value":"yes"},{"label":"Checks input bounds","value":"yes"},{"label":"Handles resource consumption","value":"yes"},{"label":"Hardened","value":"yes"}],"lists":[{"label":"Threats","items":["E · Container escape from build agent to host (CVSS 7.8)","E · Build Agent lacks access control (CVSS 8.8)"]},{"label":"Mitigations","items":["Hardened containers, rootless builds, isolated build environments","Implement RBAC/ABAC"]}]},"sast_scanner":{"label":"SAST Scanner","kind":"process","group":"security_zone","facets":{"stride":["D"]},"description":"Static Application Security Testing (Semgrep, SonarQube)","fields":[{"label":"Server","value":"yes"},{"label":"Sanitizes input","value":"yes"},{"label":"Access control","value":"yes"},{"label":"Hardened","value":"yes"}],"lists":[{"label":"Threats","items":["D · SAST Scanner may not handle resource exhaustion (CVSS 7.5)"]},{"label":"Mitigations","items":["Implement rate limiting and resource quotas"]}]},"sca_scanner":{"label":"SCA Scanner","kind":"process","group":"security_zone","facets":{"stride":["D"]},"description":"Software Composition Analysis (Snyk, Dependabot)","fields":[{"label":"Server","value":"yes"},{"label":"Sanitizes input","value":"yes"},{"label":"Access control","value":"yes"},{"label":"Hardened","value":"yes"}],"lists":[{"label":"Threats","items":["D · SCA Scanner may not handle resource exhaustion (CVSS 7.5)"]},{"label":"Mitigations","items":["Implement rate limiting and resource quotas"]}]},"secret_scanner":{"label":"Secret Scanner","kind":"process","group":"security_zone","facets":{"stride":["D"]},"description":"Pre-commit and CI secret detection (GitLeaks, TruffleHog)","fields":[{"label":"Server","value":"yes"},{"label":"Sanitizes input","value":"yes"},{"label":"Access control","value":"yes"},{"label":"Hardened","value":"yes"}],"lists":[{"label":"Threats","items":["D · Secret Scanner may not handle resource exhaustion (CVSS 7.5)"]},{"label":"Mitigations","items":["Implement rate limiting and resource quotas"]}]},"container_scanner":{"label":"Container Scanner","kind":"process","group":"security_zone","facets":{"stride":["D"]},"description":"Container image vulnerability scanning (Trivy, Clair)","fields":[{"label":"Server","value":"yes"},{"label":"Sanitizes input","value":"yes"},{"label":"Access control","value":"yes"},{"label":"Hardened","value":"yes"}],"lists":[{"label":"Threats","items":["D · Container Scanner may not handle resource exhaustion (CVSS 7.5)"]},{"label":"Mitigations","items":["Implement rate limiting and resource quotas"]}]},"dast_scanner":{"label":"DAST Scanner","kind":"process","group":"security_zone","description":"Dynamic Application Security Testing (ZAP, Burp)","fields":[{"label":"Server","value":"yes"},{"label":"Sanitizes input","value":"yes"},{"label":"Access control","value":"yes"},{"label":"Handles resource consumption","value":"yes"},{"label":"Hardened","value":"yes"}]},"artifact_builder":{"label":"Artifact Builder","kind":"process","group":"ci_zone","facets":{"stride":["D"]},"description":"Container image and package builder","fields":[{"label":"Server","value":"yes"},{"label":"Sanitizes input","value":"yes"},{"label":"Checks input bounds","value":"yes"},{"label":"Access control","value":"yes"},{"label":"Hardened","value":"yes"}],"lists":[{"label":"Threats","items":["D · Artifact Builder may not handle resource exhaustion (CVSS 7.5)"]},{"label":"Mitigations","items":["Implement rate limiting and resource quotas"]}]},"signing_service":{"label":"Signing Service","kind":"process","group":"deployment_zone","facets":{"stride":["T","D"]},"description":"Code and artifact signing (Sigstore, Notary)","fields":[{"label":"Server","value":"yes"},{"label":"Access control","value":"yes"},{"label":"Authenticates source","value":"yes"},{"label":"Authenticates destination","value":"yes"},{"label":"Hardened","value":"yes"}],"lists":[{"label":"Threats","items":["T · Signing Service does not sanitize inputs (CVSS 8.6)","D · Signing Service may not handle resource exhaustion (CVSS 7.5)"]},{"label":"Mitigations","items":["Implement input validation and sanitization","Implement rate limiting and resource quotas"]}]},"deployment_controller":{"label":"Deployment Controller","kind":"process","group":"deployment_zone","facets":{"stride":["D"]},"description":"ArgoCD/Flux for GitOps deployments","fields":[{"label":"Server","value":"yes"},{"label":"Sanitizes input","value":"yes"},{"label":"Access control","value":"yes"},{"label":"Authenticates source","value":"yes"},{"label":"Authenticates destination","value":"yes"},{"label":"Hardened","value":"yes"}],"lists":[{"label":"Threats","items":["D · Deployment Controller may not handle resource exhaustion (CVSS 7.5)"]},{"label":"Mitigations","items":["Implement rate limiting and resource quotas"]}]},"policy_engine":{"label":"Policy Engine","kind":"process","group":"security_zone","facets":{"stride":["D"]},"description":"OPA/Kyverno for admission control","fields":[{"label":"Server","value":"yes"},{"label":"Sanitizes input","value":"yes"},{"label":"Access control","value":"yes"},{"label":"Hardened","value":"yes"}],"lists":[{"label":"Threats","items":["D · Policy Engine may not handle resource exhaustion (CVSS 7.5)"]},{"label":"Mitigations","items":["Implement rate limiting and resource quotas"]}]},"secrets_manager":{"label":"Secrets Manager","kind":"process","group":"secrets_zone","facets":{"stride":["T","D"]},"description":"HashiCorp Vault / AWS Secrets Manager","fields":[{"label":"Server","value":"yes"},{"label":"Access control","value":"yes"},{"label":"Authenticates source","value":"yes"},{"label":"Authenticates destination","value":"yes"},{"label":"Hardened","value":"yes"}],"lists":[{"label":"Threats","items":["T · Secrets Manager does not sanitize inputs (CVSS 8.6)","D · Secrets Manager may not handle resource exhaustion (CVSS 7.5)"]},{"label":"Mitigations","items":["Implement input validation and sanitization","Implement rate limiting and resource quotas"]}]},"git_repo":{"label":"Git Repository","kind":"datastore","group":"data_zone","description":"Source code repository with history","fields":[{"label":"Access control","value":"yes"},{"label":"Encrypted","value":"yes"},{"label":"SQL","value":"no"},{"label":"Backup","value":"yes"},{"label":"Audit logged","value":"yes"},{"label":"Stores credentials","value":"no"}]},"artifact_registry":{"label":"Artifact Registry","kind":"datastore","group":"data_zone","facets":{"stride":["T"]},"description":"Private container and package registry","fields":[{"label":"Access control","value":"yes"},{"label":"Encrypted","value":"yes"},{"label":"SQL","value":"no"},{"label":"Backup","value":"yes"},{"label":"Audit logged","value":"yes"}],"lists":[{"label":"Threats","items":["T · Artifact tampering or replacement attack (CVSS 8.6)"]},{"label":"Mitigations","items":["Artifact signing, checksum verification, immutable storage"]}]},"secrets_store":{"label":"Secrets Store","kind":"datastore","group":"data_zone","description":"Encrypted secrets and credentials vault","fields":[{"label":"Access control","value":"yes"},{"label":"Encrypted","value":"yes"},{"label":"SQL","value":"no"},{"label":"Backup","value":"yes"},{"label":"Audit logged","value":"yes"},{"label":"Stores credentials","value":"yes"}]},"scan_results_db":{"label":"Scan Results Database","kind":"datastore","group":"data_zone","description":"Security scan findings and vulnerability data","fields":[{"label":"Access control","value":"yes"},{"label":"Encrypted","value":"yes"},{"label":"SQL","value":"yes"},{"label":"Backup","value":"yes"},{"label":"Audit logged","value":"yes"}]},"pipeline_config":{"label":"Pipeline Configuration","kind":"datastore","group":"data_zone","description":"CI/CD pipeline definitions and policies","fields":[{"label":"Access control","value":"yes"},{"label":"Encrypted","value":"yes"},{"label":"SQL","value":"no"},{"label":"Backup","value":"yes"},{"label":"Audit logged","value":"yes"}]},"signing_keys":{"label":"Signing Keys","kind":"datastore","group":"data_zone","facets":{"stride":["I"]},"description":"Code signing private keys (HSM-backed)","fields":[{"label":"Access control","value":"yes"},{"label":"Encrypted","value":"yes"},{"label":"SQL","value":"no"},{"label":"Backup","value":"yes"},{"label":"Audit logged","value":"yes"},{"label":"Stores credentials","value":"yes"}],"lists":[{"label":"Threats","items":["I · Code signing key compromise (CVSS 7.7)"]},{"label":"Mitigations","items":["HSM storage, key rotation, access auditing"]}]},"audit_log":{"label":"Pipeline Audit Log","kind":"datastore","group":"data_zone","description":"Immutable deployment and change audit trail","fields":[{"label":"Access control","value":"yes"},{"label":"Encrypted","value":"yes"},{"label":"SQL","value":"yes"},{"label":"Backup","value":"yes"},{"label":"Audit logged","value":"yes"}]}},"edges":[{"id":"developer\u003esource_control#0","from":"developer","to":"source_control","kind":"dataflow","label":"Git Push (SSH/HTTPS)","description":"GPG commit signing required","fields":[{"label":"Protocol","value":"HTTPS"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"},{"label":"Authenticates destination","value":"yes"}]},{"id":"security_engineer\u003esast_scanner#0","from":"security_engineer","to":"sast_scanner","kind":"dataflow","label":"Review Findings","fields":[{"label":"Protocol","value":"HTTPS"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"},{"label":"Authenticates destination","value":"yes"}]},{"id":"platform_admin\u003eci_orchestrator#0","from":"platform_admin","to":"ci_orchestrator","kind":"dataflow","label":"Pipeline Config","fields":[{"label":"Protocol","value":"HTTPS"},{"label":"Data","value":"SECRET"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"},{"label":"Authenticates destination","value":"yes"},{"label":"Carries credentials","value":"yes"}]},{"id":"source_control\u003eci_orchestrator#0","from":"source_control","to":"ci_orchestrator","kind":"dataflow","label":"Webhook Trigger","fields":[{"label":"Protocol","value":"HTTPS"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"}]},{"id":"ci_orchestrator\u003ebuild_agent#0","from":"ci_orchestrator","to":"build_agent","kind":"dataflow","label":"Build Job","fields":[{"label":"Protocol","value":"gRPC"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"},{"label":"Authenticates destination","value":"yes"}]},{"id":"build_agent\u003eexternal_deps#0","from":"build_agent","to":"external_deps","kind":"dataflow","label":"Fetch Dependencies","description":"Use lockfiles and integrity checks","fields":[{"label":"Protocol","value":"HTTPS"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates destination","value":"yes"},{"label":"Checks destination revocation","value":"yes"}]},{"id":"build_agent\u003esast_scanner#0","from":"build_agent","to":"sast_scanner","kind":"dataflow","label":"Source Analysis","fields":[{"label":"Protocol","value":"gRPC"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"}]},{"id":"build_agent\u003esca_scanner#0","from":"build_agent","to":"sca_scanner","kind":"dataflow","label":"Dependency Analysis","fields":[{"label":"Protocol","value":"gRPC"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"}]},{"id":"build_agent\u003esecret_scanner#0","from":"build_agent","to":"secret_scanner","kind":"dataflow","label":"Secret Detection","fields":[{"label":"Protocol","value":"gRPC"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"}]},{"id":"build_agent\u003eartifact_builder#0","from":"build_agent","to":"artifact_builder","kind":"dataflow","label":"Build Artifacts","fields":[{"label":"Protocol","value":"gRPC"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"}]},{"id":"artifact_builder\u003econtainer_scanner#0","from":"artifact_builder","to":"container_scanner","kind":"dataflow","label":"Image Scan","fields":[{"label":"Protocol","value":"gRPC"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"}]},{"id":"artifact_builder\u003esigning_service#0","from":"artifact_builder","to":"signing_service","kind":"dataflow","label":"Sign Artifacts","fields":[{"label":"Protocol","value":"gRPC"},{"label":"Data","value":"SECRET"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"},{"label":"Authenticates destination","value":"yes"}]},{"id":"signing_service\u003esigning_keys#0","from":"signing_service","to":"signing_keys","kind":"dataflow","label":"Key Access","fields":[{"label":"Protocol","value":"PKCS11"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"},{"label":"Authenticates destination","value":"yes"},{"label":"Carries credentials","value":"yes"}]},{"id":"artifact_builder\u003eartifact_registry#0","from":"artifact_builder","to":"artifact_registry","kind":"dataflow","label":"Push Artifacts","fields":[{"label":"Protocol","value":"HTTPS"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"},{"label":"Authenticates destination","value":"yes"}]},{"id":"deployment_controller\u003eartifact_registry#0","from":"deployment_controller","to":"artifact_registry","kind":"dataflow","label":"Pull Artifacts","fields":[{"label":"Protocol","value":"HTTPS"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"},{"label":"Authenticates destination","value":"yes"}]},{"id":"deployment_controller\u003ecloud_provider#0","from":"deployment_controller","to":"cloud_provider","kind":"dataflow","label":"Deploy Resources","fields":[{"label":"Protocol","value":"HTTPS"},{"label":"Data","value":"SECRET"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"},{"label":"Authenticates destination","value":"yes"},{"label":"Carries credentials","value":"yes"},{"label":"Checks destination revocation","value":"yes"}]},{"id":"deployment_controller\u003epolicy_engine#0","from":"deployment_controller","to":"policy_engine","kind":"dataflow","label":"Policy Check","fields":[{"label":"Protocol","value":"gRPC"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"}]},{"id":"deployment_controller\u003edast_scanner#0","from":"deployment_controller","to":"dast_scanner","kind":"dataflow","label":"Trigger DAST","fields":[{"label":"Protocol","value":"gRPC"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"}]},{"id":"ci_orchestrator\u003esecrets_manager#0","from":"ci_orchestrator","to":"secrets_manager","kind":"dataflow","label":"Fetch Secrets","fields":[{"label":"Protocol","value":"HTTPS"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"},{"label":"Authenticates destination","value":"yes"},{"label":"Carries credentials","value":"yes"}]},{"id":"secrets_manager\u003esecrets_store#0","from":"secrets_manager","to":"secrets_store","kind":"dataflow","label":"Secret Retrieval","fields":[{"label":"Protocol","value":"HTTPS"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"},{"label":"Carries credentials","value":"yes"}]},{"id":"sast_scanner\u003escan_results_db#0","from":"sast_scanner","to":"scan_results_db","kind":"dataflow","label":"Store Findings","fields":[{"label":"Protocol","value":"PostgreSQL"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"},{"label":"Sanitizes input","value":"yes"}]},{"id":"sca_scanner\u003escan_results_db#0","from":"sca_scanner","to":"scan_results_db","kind":"dataflow","label":"Store SCA Results","fields":[{"label":"Protocol","value":"PostgreSQL"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"},{"label":"Sanitizes input","value":"yes"}]},{"id":"container_scanner\u003escan_results_db#0","from":"container_scanner","to":"scan_results_db","kind":"dataflow","label":"Store Image Scan","fields":[{"label":"Protocol","value":"PostgreSQL"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"},{"label":"Sanitizes input","value":"yes"}]},{"id":"ci_orchestrator\u003epipeline_config#0","from":"ci_orchestrator","to":"pipeline_config","kind":"dataflow","label":"Read Config","fields":[{"label":"Protocol","value":"HTTPS"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"}]},{"id":"source_control\u003egit_repo#0","from":"source_control","to":"git_repo","kind":"dataflow","label":"Git Storage","fields":[{"label":"Protocol","value":"SSH"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"}]},{"id":"ci_orchestrator\u003eaudit_log#0","from":"ci_orchestrator","to":"audit_log","kind":"dataflow","label":"Pipeline Audit","fields":[{"label":"Protocol","value":"PostgreSQL"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"},{"label":"Sanitizes input","value":"yes"}]},{"id":"deployment_controller\u003emonitoring_saas#0","from":"deployment_controller","to":"monitoring_saas","kind":"dataflow","label":"Deployment Events","fields":[{"label":"Protocol","value":"HTTPS"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates source","value":"yes"},{"label":"Authenticates destination","value":"yes"}]},{"id":"container_registry_ext\u003eartifact_builder#0","from":"container_registry_ext","to":"artifact_builder","kind":"dataflow","label":"Base Images","description":"Only signed base images allowed","fields":[{"label":"Protocol","value":"HTTPS"},{"label":"Encrypted","value":"yes"},{"label":"Authenticates destination","value":"yes"}]}],"groups":{"developer_zone":{"label":"Developer Workstation","kind":"cluster","members":["developer","security_engineer","platform_admin"],"fields":[{"label":"Trust level","value":"30"},{"label":"Network boundary","value":"yes"}]},"external_services":{"label":"External Services (Untrusted)","kind":"cluster","members":["external_deps","container_registry_ext"],"fields":[{"label":"Trust level","value":"0"},{"label":"Network boundary","value":"yes"}]},"trusted_external":{"label":"Trusted External Services","kind":"cluster","members":["cloud_provider","monitoring_saas"],"fields":[{"label":"Trust level","value":"40"},{"label":"Network boundary","value":"yes"}]},"ci_zone":{"label":"CI/CD Zone","kind":"cluster","members":["source_control","ci_orchestrator","build_agent","artifact_builder"],"fields":[{"label":"Trust level","value":"60"},{"label":"Network boundary","value":"yes"}]},"security_zone":{"label":"Security Scanning Zone","kind":"cluster","members":["sast_scanner","sca_scanner","secret_scanner","container_scanner","dast_scanner","policy_engine"],"fields":[{"label":"Trust level","value":"70"},{"label":"Network boundary","value":"yes"}]},"deployment_zone":{"label":"Deployment Zone","kind":"cluster","members":["deployment_controller","signing_service"],"fields":[{"label":"Trust level","value":"80"},{"label":"Network boundary","value":"yes"}]},"secrets_zone":{"label":"Secrets Management Zone","kind":"cluster","members":["secrets_manager"],"fields":[{"label":"Trust level","value":"90"},{"label":"Network boundary","value":"yes"}]},"data_zone":{"label":"Data Zone","kind":"cluster","members":["git_repo","artifact_registry","secrets_store","scan_results_db","pipeline_config","signing_keys","audit_log"],"fields":[{"label":"Trust level","value":"100"},{"label":"Network boundary","value":"yes"}]}},"facets":{"kind":["external","process","datastore"],"group":["developer_zone","external_services","trusted_external","ci_zone","security_zone","deployment_zone","secrets_zone","data_zone"],"stride":["S","T","R","I","D","E"]},"views":{"threats":[{"id":"S-1","category":"S","ref":"platform_admin","cvss":9.8},{"id":"S-2","category":"S","ref":"external_deps","cvss":7.5},{"id":"S-3","category":"S","ref":"container_registry_ext","cvss":7.5},{"id":"malicious_dependency","category":"T","ref":"external_deps","cvss":10.0},{"id":"pipeline_injection","category":"T","ref":"ci_orchestrator","cvss":9.9},{"id":"artifact_tampering","category":"T","ref":"artifact_registry","cvss":8.6},{"id":"T-4","category":"T","ref":"signing_service","cvss":8.6},{"id":"T-5","category":"T","ref":"secrets_manager","cvss":8.6},{"id":"R-1","category":"R","ref":"developer","cvss":5.3},{"id":"R-2","category":"R","ref":"security_engineer","cvss":5.3},{"id":"R-3","category":"R","ref":"platform_admin","cvss":5.3},{"id":"R-4","category":"R","ref":"external_deps","cvss":5.3},{"id":"R-5","category":"R","ref":"container_registry_ext","cvss":5.3},{"id":"R-6","category":"R","ref":"cloud_provider","cvss":5.3},{"id":"R-7","category":"R","ref":"monitoring_saas","cvss":5.3},{"id":"secrets_in_code","category":"I","ref":"source_control","cvss":6.5},{"id":"signing_key_theft","category":"I","ref":"signing_keys","cvss":7.7},{"id":"D-1","category":"D","ref":"source_control","cvss":7.5},{"id":"D-2","category":"D","ref":"sast_scanner","cvss":7.5},{"id":"D-3","category":"D","ref":"sca_scanner","cvss":7.5},{"id":"D-4","category":"D","ref":"secret_scanner","cvss":7.5},{"id":"D-5","category":"D","ref":"container_scanner","cvss":7.5},{"id":"D-6","category":"D","ref":"artifact_builder","cvss":7.5},{"id":"D-7","category":"D","ref":"signing_service","cvss":7.5},{"id":"D-8","category":"D","ref":"deployment_controller","cvss":7.5},{"id":"D-9","category":"D","ref":"policy_engine","cvss":7.5},{"id":"D-10","category":"D","ref":"secrets_manager","cvss":7.5},{"id":"container_escape","category":"E","ref":"build_agent","cvss":7.8},{"id":"E-2","category":"E","ref":"build_agent","cvss":8.8}],"stride":{"S":["platform_admin","external_deps","container_registry_ext"],"T":["external_deps","ci_orchestrator","artifact_registry","signing_service","secrets_manager"],"R":["developer","security_engineer","platform_admin","external_deps","container_registry_ext","cloud_provider","monitoring_saas"],"I":["source_control","signing_keys"],"D":["source_control","sast_scanner","sca_scanner","secret_scanner","container_scanner","artifact_builder","signing_service","deployment_controller","policy_engine","secrets_manager"],"E":["build_agent"]}}}</script>
+<script type="module">
+/*
+ * VULNEX -Universal Security Visualization Library-
+ *
+ * File: usv_interactive.js
+ * Author: Simon Roses Femerling
+ * Created: 2026-11-26
+ * Last Modified: 2026-11-26
+ * Version: 0.7.0
+ * License: Apache-2.0
+ * Copyright (c) 2026 VULNEX. All rights reserved.
+ * https://www.vulnex.com
+ *
+ * Interaction core for SVG-engine pictures [IV1.1, IV1.2, IV2.1-IV2.3, IV3.1, IV3.3, IV5.1, IV6.4, IV6.5, IV7.3, IV7.4].
+ *
+ * One framework-free ES module shared by the web UI and the interactive
+ * HTML export. Canonical copy: src/usecvislib/svgengine/static/ (package
+ * data); scripts/sync_interactive_js.py copies it to frontend/src/interactive/, and
+ * a test keeps the two byte-identical.
+ *
+ * It works through the picture's interactivity contract (g.usv-node
+ * [data-node-id], g.usv-edge[data-from][data-to], groups [data-group-id])
+ * and the interactive model (svgengine/model.py). It only toggles CSS
+ * classes and adds elements to runtime-only layers (g.usv-runtime-*): it
+ * never moves drawn geometry, adds no inline handlers (one delegated
+ * listener per event), and never parses model text as HTML.
+ */
+
+export const MODEL_VERSION = 1
+
+const SVG_NS = 'http://www.w3.org/2000/svg'
+const GROUP_SELECTOR = '.usv-cluster[data-group-id], .usv-group[data-group-id], .usv-phase[data-group-id]'
+const HIT_WIDTH = 12 // px: edges are 1-2px strokes, too thin to point at
+
+// Path search limits, the library's defaults (AttackGraphs.find_attack_paths)
+const MAX_PATHS = 10
+const MAX_PATH_NODES = 20
+
+// Model views shown as overlays (attack_paths has the path picker, metrics is numbers)
+const OVERLAY_TITLES = {
+  stride: 'STRIDE',
+  coverage: 'Coverage',
+  impact: 'Impact',
+  critical: 'Critical nodes',
+  inversions: 'Inversions',
+  cycles: 'Cycles',
+  chains: 'Cross-layer chains',
+  state: 'States',
+  band: 'Entropy bands'
+}
+const NOT_OVERLAYS = new Set(['attack_paths', 'metrics', 'implied', 'entries', 'requires', 'threats', 'facet_labels', 'worst_state'])
+
+// What-if actions per module: on node kinds, and on any edge
+const WHAT_IF_ACTIONS = {
+  attackgraph: { node: { vulnerability: 'Mark patched', exploit: 'Mark patched' }, edge: 'Block' },
+  privilegegradient: { edge: 'Remove influence' }
+}
+
+/** A reference to a drawn element: {type: 'node' | 'edge' | 'group', id}. */
+function ref(type, id) {
+  return id == null ? null : { type, id }
+}
+
+function sameRef(a, b) {
+  return a === b || (a != null && b != null && a.type === b.type && a.id === b.id)
+}
+
+/**
+ * Edge ids exactly as the model numbers them: "from>to#n", n counting
+ * parallel edges between the same pair in document order.
+ */
+function indexEdges(root) {
+  const counts = new Map()
+  const edges = new Map()
+  for (const el of root.querySelectorAll('g.usv-edge')) {
+    const pair = `${el.getAttribute('data-from')}>${el.getAttribute('data-to')}`
+    const n = counts.get(pair) || 0
+    counts.set(pair, n + 1)
+    edges.set(`${pair}#${n}`, el)
+  }
+  return edges
+}
+
+/**
+ * Attach interaction to a rendered SVG-engine picture.
+ *
+ * @param {SVGSVGElement} svg - the picture's root <svg> (already in the DOM)
+ * @param {object|null} model - its interactive model, or null for view-only
+ * @param {object} [options]
+ * @param {boolean} [options.hitAreas=true] - add wide invisible strokes over edges
+ * @param {boolean} [options.keyboard=true] - arrow-key navigation and accessible names
+ * @returns {object} controller
+ */
+export function attach(svg, model, options = {}) {
+  if (!svg || svg.getAttribute('data-usv-engine') !== 'svg') {
+    throw new Error('usv_interactive: not an SVG-engine picture')
+  }
+  const { hitAreas = true, keyboard = true } = options
+  // An unknown model version degrades to view-only (select still works on the contract)
+  const usable = model && Number(model.version) === MODEL_VERSION ? model : null
+
+  const nodes = new Map()
+  for (const el of svg.querySelectorAll('g.usv-node[data-node-id]')) {
+    if (!nodes.has(el.getAttribute('data-node-id'))) nodes.set(el.getAttribute('data-node-id'), el)
+  }
+  const edges = indexEdges(svg)
+  const groups = new Map()
+  for (const el of svg.querySelectorAll(GROUP_SELECTOR)) groups.set(el.getAttribute('data-group-id'), el)
+  const edgeIdOf = new Map([...edges].map(([id, el]) => [el, id]))
+
+  const listeners = { select: new Set(), hover: new Set(), view: new Set(), focus: new Set() }
+  let selected = null
+  let hovered = null
+
+  // Runtime-only layers, removed by destroy(): hit areas sit above the edges
+  // and below the nodes (the canvas paints groups, edges, nodes, badges, labels)
+  const runtime = []
+  function layer(name, before = null) {
+    const g = document.createElementNS(SVG_NS, 'g')
+    g.setAttribute('class', `usv-runtime usv-runtime-${name}`)
+    svg.insertBefore(g, before)
+    runtime.push(g)
+    return g
+  }
+  if (hitAreas && edges.size) {
+    const firstNode = [...svg.children].find((c) => c.classList && c.classList.contains('usv-node'))
+    const hits = layer('hits', firstNode || null)
+    for (const [id, el] of edges) {
+      for (const path of el.querySelectorAll('path')) {
+        const hit = document.createElementNS(SVG_NS, 'path')
+        hit.setAttribute('d', path.getAttribute('d') || '')
+        hit.setAttribute('class', 'usv-hit')
+        hit.setAttribute('data-edge-ref', id)
+        hit.setAttribute('fill', 'none')
+        hit.setAttribute('stroke', 'transparent')
+        hit.setAttribute('stroke-width', String(HIT_WIDTH))
+        hit.setAttribute('pointer-events', 'stroke')
+        hits.appendChild(hit)
+      }
+    }
+  }
+
+  function element(r) {
+    if (!r) return null
+    return (r.type === 'node' ? nodes : r.type === 'edge' ? edges : groups).get(r.id) || null
+  }
+
+  /** The drawn element under a DOM event target, as a ref (nodes win over groups). */
+  function refFromTarget(target) {
+    if (!target || !target.closest) return null
+    const hit = target.closest('.usv-hit')
+    if (hit) return ref('edge', hit.getAttribute('data-edge-ref'))
+    const node = target.closest('g.usv-node')
+    if (node) return ref('node', node.getAttribute('data-node-id'))
+    const edge = target.closest('g.usv-edge')
+    if (edge) return ref('edge', edgeIdOf.get(edge))
+    const group = target.closest(GROUP_SELECTOR)
+    if (group) return ref('group', group.getAttribute('data-group-id'))
+    return null
+  }
+
+  function mark(r, cls, on) {
+    const el = element(r)
+    if (el) el.classList.toggle(cls, on)
+  }
+
+  function emit(name, ...args) {
+    for (const fn of listeners[name]) fn(...args)
+  }
+
+  function select(r) {
+    const next = r && element(r) ? { type: r.type, id: r.id } : null
+    if (sameRef(next, selected)) return
+    mark(selected, 'usv-selected', false)
+    selected = next
+    mark(selected, 'usv-selected', true)
+    svg.classList.toggle('usv-has-selection', selected != null)
+    emit('select', selected)
+  }
+
+  function onClick(event) {
+    select(refFromTarget(event.target))
+  }
+
+  function onOver(event) {
+    const r = refFromTarget(event.target)
+    if (sameRef(r, hovered)) return
+    mark(hovered, 'usv-hover', false)
+    hovered = r
+    mark(hovered, 'usv-hover', true)
+    emit('hover', hovered, { clientX: event.clientX, clientY: event.clientY })
+  }
+
+  function onMove(event) {
+    if (hovered) emit('hover', hovered, { clientX: event.clientX, clientY: event.clientY })
+  }
+
+  function onLeave() {
+    if (!hovered) return
+    mark(hovered, 'usv-hover', false)
+    hovered = null
+    emit('hover', null, null)
+  }
+
+  // ---------------------------------------------------------------- views
+  // Search, filters, neighbour focus and paths dim what is out of view and
+  // highlight what is in it. One mode at a time: path, else reachability,
+  // else neighbours, else overlay, else search/filters.
+
+  const view = { query: '', filters: {}, focus: null, depth: 1, path: null, overlay: null, reach: null }
+  const collapsed = new Set() // node ids whose subtree is folded
+  const ends = new Map() // edge id -> [from, to]
+  const adjacency = new Map() // node id -> Set of [neighbour id, edge id]
+  const edgesByPair = new Map() // "from>to" -> edge ids
+  for (const [id, el] of edges) {
+    const from = el.getAttribute('data-from')
+    const to = el.getAttribute('data-to')
+    ends.set(id, [from, to])
+    const pair = `${from}>${to}`
+    edgesByPair.set(pair, [...(edgesByPair.get(pair) || []), id])
+    for (const [a, b] of [[from, to], [to, from]]) {
+      if (!adjacency.has(a)) adjacency.set(a, new Set())
+      adjacency.get(a).add([b, id])
+    }
+  }
+  // Directed structure for collapsing (attack trees: parent -> child)
+  const children = new Map()
+  const parents = new Map()
+  for (const [from, to] of ends.values()) {
+    if (!children.has(from)) children.set(from, new Set())
+    if (!parents.has(to)) parents.set(to, new Set())
+    children.get(from).add(to)
+    parents.get(to).add(from)
+  }
+  // Directed links for reachability: drawn edges, plus links the module's
+  // analysis follows without drawing them (views.implied: [from, to])
+  const forward = new Map() // node id -> Map(next id -> edge ids)
+  const backward = new Map()
+  function link(from, to, edgeId) {
+    for (const [index, a, b] of [[forward, from, to], [backward, to, from]]) {
+      if (!index.has(a)) index.set(a, new Map())
+      if (!index.get(a).has(b)) index.get(a).set(b, [])
+      if (edgeId) index.get(a).get(b).push(edgeId)
+    }
+  }
+  for (const [id, [from, to]] of ends) link(from, to, id)
+  const implied = usable && usable.views && Array.isArray(usable.views.implied) ? usable.views.implied : []
+  for (const pair of implied) {
+    if (Array.isArray(pair) && nodes.has(pair[0]) && nodes.has(pair[1])) link(pair[0], pair[1], null)
+  }
+
+  // What-if scenario: removed nodes, blocked edges and mitigated ids (module
+  // items such as threats). It outlives the view modes, like folding.
+  const scenario = { nodes: new Set(), edges: new Set(), mitigated: new Set() }
+  let scenarioSummary = null
+  // Nodes out of the picture: those removed, and those that need one (views.requires:
+  // an exploit needs its vulnerability, so patching the vulnerability removes it)
+  let removed = new Set()
+  const requires = usable && usable.views && usable.views.requires && typeof usable.views.requires === 'object' ? usable.views.requires : {}
+  function withDependents(ids) {
+    const out = new Set(ids)
+    let changed = true
+    while (changed) {
+      changed = false
+      for (const [id, needs] of Object.entries(requires)) {
+        if (!out.has(id) && nodes.has(id) && [].concat(needs).some((n) => out.has(n))) {
+          out.add(id)
+          changed = true
+        }
+      }
+    }
+    return out
+  }
+
+  function scenarioActive() {
+    return scenario.nodes.size > 0 || scenario.edges.size > 0 || scenario.mitigated.size > 0
+  }
+
+  /** The links out of (or into) a node: [other, edge ids], without what the scenario removes. */
+  function* links(id, direction, applyScenario = true) {
+    const index = direction === 'in' ? backward : forward
+    if (applyScenario && removed.has(id)) return
+    for (const [other, edgeIds] of index.get(id) || []) {
+      if (applyScenario) {
+        if (removed.has(other)) continue
+        // Blocking every drawn edge between the two cuts the link; implied links go with their nodes
+        if (edgeIds.length && edgeIds.every((e) => scenario.edges.has(e))) continue
+        yield [other, edgeIds.filter((e) => !scenario.edges.has(e))]
+      } else yield [other, edgeIds]
+    }
+  }
+
+  /** Breadth-first search along (out) or against (in) the links: hops per node, edges walked. */
+  function reachFrom(start, direction, depth, applyScenario = true) {
+    const hops = new Map([[start, 0]])
+    const walked = new Set()
+    let frontier = [start]
+    for (let d = 1; frontier.length && d <= depth; d++) {
+      const next = []
+      for (const id of frontier) {
+        for (const [other, edgeIds] of links(id, direction, applyScenario)) {
+          edgeIds.forEach((e) => walked.add(e))
+          if (!hops.has(other)) {
+            hops.set(other, d)
+            next.push(other)
+          }
+        }
+      }
+      frontier = next
+    }
+    return { hops, walked }
+  }
+
+  /**
+   * Simple paths from source to target along the links, as the library
+   * searches them (depth-first, no node twice, at most maxPaths paths of at
+   * most maxDepth nodes).
+   */
+  function pathsBetween(source, target, { maxPaths = MAX_PATHS, maxDepth = MAX_PATH_NODES } = {}, applyScenario = true) {
+    const found = []
+    if (!nodes.has(source) || !nodes.has(target)) return found
+    if (applyScenario && (removed.has(source) || removed.has(target))) return found
+    const stack = [[source, [source]]]
+    while (stack.length && found.length < maxPaths) {
+      const [current, path] = stack.pop()
+      if (path.length > maxDepth) continue
+      if (current === target) {
+        found.push(path)
+        continue
+      }
+      // Sorted like the library, so the same paths are found when maxPaths cuts the search short
+      const next = [...links(current, 'out', applyScenario)].map(([other]) => other).sort()
+      for (const other of next.reverse()) if (!path.includes(other)) stack.push([other, [...path, other]])
+    }
+    return found
+  }
+
+  // Threat models: every threat with its STRIDE letter and target (views.threats);
+  // a mitigated one leaves the STRIDE overlay, badges and counts
+  const threatItems = (usable && usable.views && Array.isArray(usable.views.threats) ? usable.views.threats : []).filter(
+    (t) => t && t.id != null && (nodes.has(t.ref) || edges.has(t.ref))
+  )
+  function openThreats(applyScenario = true) {
+    return threatItems.filter((t) => !applyScenario || !scenario.mitigated.has(String(t.id)))
+  }
+  /** views.stride as the open threats leave it (letters kept, so overlay keys stay). */
+  function strideNow() {
+    const out = {}
+    const original = (usable && usable.views && usable.views.stride) || {}
+    const open = openThreats()
+    for (const letter of Object.keys(original)) {
+      out[letter] = original[letter].filter((ref) => open.some((t) => t.category === letter && t.ref === ref))
+    }
+    return out
+  }
+
+  function edgeOut(id) {
+    const [from, to] = ends.get(id)
+    return scenario.edges.has(id) || removed.has(from) || removed.has(to)
+  }
+
+  /**
+   * Without / with the scenario: attack paths and source / target pairs
+   * still connected, nodes and zones reachable from the entry points, and
+   * inversions left.
+   */
+  function summarize() {
+    const views = (usable && usable.views) || {}
+    const pairs = (Array.isArray(views.attack_paths) ? views.attack_paths : [])
+      .filter((p) => p && nodes.has(p.source) && nodes.has(p.target))
+      .map((p) => [p.source, p.target])
+    const entries = [...new Set([...pairs.map(([source]) => source), ...(Array.isArray(views.entries) ? views.entries : [])])].filter((id) => nodes.has(id))
+    const side = (applyScenario) => {
+      let paths = 0
+      const open = []
+      for (const [source, target] of pairs) {
+        const n = pathsBetween(source, target, {}, applyScenario).length
+        paths += n
+        if (n) open.push(`${source}>${target}`)
+      }
+      const reached = new Set()
+      for (const id of entries) {
+        for (const other of reachFrom(id, 'out', Infinity, applyScenario).hops.keys()) if (!entries.includes(other)) reached.add(other)
+      }
+      // Zones (top-level groups) of the nodes reached
+      const zones = new Set()
+      for (const id of reached) {
+        const entry = usable && usable.nodes[id]
+        const chain = entry && entry.group ? ancestors(entry.group) : []
+        if (chain.length) zones.add(chain[chain.length - 1])
+      }
+      // Inversions left: their edge neither blocked nor gone with a removed node
+      const left = inversions.filter((id) => !applyScenario || !edgeOut(id))
+      return { paths, open, reached, zones: [...zones].sort(), inversions: left }
+    }
+    const threatCounts = (applyScenario) => {
+      const counts = {}
+      for (const t of openThreats(applyScenario)) counts[t.category] = (counts[t.category] || 0) + 1
+      return counts
+    }
+    const inversions = (Array.isArray(views.inversions) ? views.inversions : []).map((i) => i && i.id).filter((id) => edges.has(id))
+    const before = side(false)
+    const after = side(true)
+    const [byBefore, byAfter] = [threatCounts(false), threatCounts(true)]
+    return {
+      threats: {
+        before: openThreats(false).length,
+        after: openThreats(true).length,
+        byCategory: Object.fromEntries(Object.keys(byBefore).map((letter) => [letter, { before: byBefore[letter], after: byAfter[letter] || 0 }]))
+      },
+      inversions: { before: before.inversions.length, after: after.inversions.length },
+      zones: { before: before.zones, after: after.zones },
+      paths: { before: before.paths, after: after.paths },
+      pairs: { total: pairs.length, before: before.open.length, after: after.open.length },
+      // Source / target pairs the scenario cuts off completely
+      closed: before.open.filter((pair) => !after.open.includes(pair)).map((pair) => pair.split('>')),
+      reachable: { before: before.reached.size, after: after.reached.size },
+      entries
+    }
+  }
+
+  // Decorations painted in their own layers name their element
+  const badges = [...svg.querySelectorAll('g.usv-badge[data-ref]')]
+  const edgeLabels = [...svg.querySelectorAll('g.usv-edge-label[data-from][data-to]')]
+  const hitPaths = [...svg.querySelectorAll('.usv-hit')]
+  // Shared attack-tree rails list the edges they carry ("a>b c>d")
+  const rails = [...svg.querySelectorAll('g.usv-rail[data-edges]')].map((el) => ({
+    el,
+    ids: el
+      .getAttribute('data-edges')
+      .split(/\s+/)
+      .flatMap((pair) => edgesByPair.get(pair) || [])
+  }))
+
+  function ancestors(groupId) {
+    const out = []
+    const seen = new Set()
+    let g = groupId
+    while (g && !seen.has(g) && usable && usable.groups[g]) {
+      seen.add(g)
+      out.push(g)
+      g = usable.groups[g].parent
+    }
+    return out
+  }
+
+  /** A node's values for one filter dimension (strings). */
+  function valuesOf(id, name) {
+    const entry = usable ? usable.nodes[id] : null
+    const el = nodes.get(id)
+    if (name === 'kind') return [(entry && entry.kind) || el.getAttribute('data-kind') || '']
+    if (name === 'severity') return [(entry && entry.severity) || el.getAttribute('data-severity') || '']
+    if (name === 'group') return entry && entry.group ? ancestors(entry.group) : []
+    const value = entry && entry.facets ? entry.facets[name] : undefined
+    return value == null ? [] : [].concat(value).map(String)
+  }
+
+  function labelOf(id) {
+    const entry = usable ? usable.nodes[id] : null
+    return (entry && entry.label) || nodes.get(id).getAttribute('data-label') || id
+  }
+
+  function filtering() {
+    return view.query !== '' || Object.keys(view.filters).length > 0
+  }
+
+  /** Node ids matching the search text and every filter, in drawing order. */
+  function matching() {
+    const q = view.query.toLowerCase()
+    const out = []
+    for (const id of nodes.keys()) {
+      if (q && !labelOf(id).toLowerCase().includes(q) && !id.toLowerCase().includes(q)) continue
+      let ok = true
+      for (const [name, wanted] of Object.entries(view.filters)) {
+        if (!valuesOf(id, name).some((v) => wanted.has(v))) {
+          ok = false
+          break
+        }
+      }
+      if (ok) out.push(id)
+    }
+    return out
+  }
+
+  function neighbourhood(start, depth) {
+    const shown = new Set([start])
+    const lit = new Set()
+    let frontier = [start]
+    for (let d = 0; d < depth; d++) {
+      const next = []
+      for (const id of frontier) {
+        for (const [other, edgeId] of adjacency.get(id) || []) {
+          lit.add(edgeId)
+          if (!shown.has(other)) {
+            shown.add(other)
+            next.push(other)
+          }
+        }
+      }
+      frontier = next
+    }
+    return [shown, lit]
+  }
+
+  function pathEdges(path) {
+    const lit = new Set()
+    for (let i = 0; i + 1 < path.length; i++) {
+      for (const pair of [`${path[i]}>${path[i + 1]}`, `${path[i + 1]}>${path[i]}`]) {
+        for (const id of edgesByPair.get(pair) || []) lit.add(id)
+      }
+    }
+    return lit
+  }
+
+  /** Nodes, edges and badges of one overlay (a model view) for some of its keys. */
+  function overlayParts(name, keys) {
+    const data = name === 'stride' && threatItems.length ? strideNow() : usable && usable.views ? usable.views[name] : null
+    const out = { nodes: new Set(), edges: new Set(), badges: new Map() }
+    const add = (ref) => (edges.has(ref) ? out.edges : nodes.has(ref) ? out.nodes : null)?.add(ref)
+    // ownEdges: the item's own edges when parallel ones join the same nodes (MAESTRO chains)
+    const addPath = (ids, ownEdges = null) => {
+      const drawn = ids.filter((id) => nodes.has(id))
+      drawn.forEach((id) => out.nodes.add(id))
+      const lit = Array.isArray(ownEdges) ? ownEdges.filter((id) => edges.has(id)) : pathEdges(drawn)
+      lit.forEach((id) => out.edges.add(id))
+    }
+    if (Array.isArray(data)) {
+      for (const item of data) {
+        if (Array.isArray(item)) addPath([...item, item[0]]) // a cycle closes on itself
+        else if (item && Array.isArray(item.path)) {
+          if (keys.length && !keys.includes(item.id)) continue
+          addPath(item.path, item.edges)
+        } else if (item && item.id) {
+          add(item.id)
+          if (typeof item.score === 'number' && nodes.has(item.id)) out.badges.set(item.id, String(item.score))
+        }
+      }
+    } else if (data && typeof data === 'object') {
+      for (const key of keys.length ? keys : Object.keys(data)) {
+        for (const ref of data[key] || []) {
+          add(ref)
+          // STRIDE: each node lists the selected letters it carries
+          if (name === 'stride' && nodes.has(ref)) out.badges.set(ref, `${out.badges.get(ref) || ''}${key}`)
+        }
+      }
+    }
+    return out
+  }
+
+  /** Nodes hidden by collapsing: every parent hidden or collapsed (a shared child stays while one parent is open). */
+  function hiddenNodes() {
+    const hidden = new Set()
+    if (!collapsed.size) return hidden
+    let changed = true
+    while (changed) {
+      changed = false
+      for (const id of nodes.keys()) {
+        if (hidden.has(id)) continue
+        const ps = parents.get(id)
+        if (ps && ps.size && [...ps].every((p) => hidden.has(p) || collapsed.has(p))) {
+          hidden.add(id)
+          changed = true
+        }
+      }
+    }
+    return hidden
+  }
+
+  function foldedUnder(id, hidden) {
+    const seen = new Set()
+    const stack = [...(children.get(id) || [])]
+    while (stack.length) {
+      const c = stack.pop()
+      if (seen.has(c) || !hidden.has(c)) continue
+      seen.add(c)
+      stack.push(...(children.get(c) || []))
+    }
+    return seen.size
+  }
+
+  let lastBadges = {}
+
+  function state() {
+    return {
+      query: view.query,
+      filters: Object.fromEntries(Object.entries(view.filters).map(([k, v]) => [k, [...v]])),
+      focus: view.focus,
+      depth: view.depth,
+      path: view.path ? [...view.path] : null,
+      reach: view.reach ? { ...view.reach, hops: Object.fromEntries(reachFrom(view.reach.id, view.reach.direction, view.reach.depth).hops) } : null,
+      overlay: view.overlay ? { name: view.overlay.name, keys: [...view.overlay.keys] } : null,
+      collapsed: [...collapsed],
+      whatIf: scenarioActive()
+        ? {
+            removeNodes: [...scenario.nodes],
+            removeEdges: [...scenario.edges],
+            mitigate: [...scenario.mitigated],
+            alsoRemoved: [...removed].filter((id) => !scenario.nodes.has(id)),
+            summary: scenarioSummary
+          }
+        : null,
+      badges: { ...lastBadges },
+      matches: filtering() ? matching() : null
+    }
+  }
+
+  // Runtime badges (overlay values, "+N" on folded nodes), placed from each node's box
+  let badgeLayer = null
+  function drawBadges(entries) {
+    if (badgeLayer) badgeLayer.remove()
+    badgeLayer = null
+    if (!entries.size) return
+    badgeLayer = layer('badges')
+    for (const [id, text] of entries) {
+      const el = nodes.get(id)
+      if (!el || typeof el.getBBox !== 'function') continue
+      let box
+      try {
+        box = el.getBBox()
+      } catch {
+        continue
+      }
+      const g = document.createElementNS(SVG_NS, 'g')
+      g.setAttribute('class', 'usv-ov-badge')
+      g.setAttribute('data-ref', id)
+      const width = 8 + 6.5 * text.length
+      const rect = document.createElementNS(SVG_NS, 'rect')
+      rect.setAttribute('x', String(box.x - width / 2 + 4))
+      rect.setAttribute('y', String(box.y - 9))
+      rect.setAttribute('width', String(width))
+      rect.setAttribute('height', '16')
+      rect.setAttribute('rx', '8')
+      const label = document.createElementNS(SVG_NS, 'text')
+      label.setAttribute('x', String(box.x + 4))
+      label.setAttribute('y', String(box.y + 3))
+      label.setAttribute('text-anchor', 'middle')
+      label.textContent = text
+      g.append(rect, label)
+      badgeLayer.appendChild(g)
+    }
+  }
+
+  // Removed nodes are struck through (a runtime line across the node's box)
+  let strikeLayer = null
+  function drawStrikes() {
+    if (strikeLayer) strikeLayer.remove()
+    strikeLayer = null
+    if (!removed.size) return
+    strikeLayer = layer('whatif')
+    for (const id of removed) {
+      const el = nodes.get(id)
+      if (!el || typeof el.getBBox !== 'function') continue
+      let box
+      try {
+        box = el.getBBox()
+      } catch {
+        continue
+      }
+      const line = document.createElementNS(SVG_NS, 'line')
+      line.setAttribute('class', 'usv-strike')
+      line.setAttribute('data-ref', id)
+      line.setAttribute('x1', String(box.x - 2))
+      line.setAttribute('y1', String(box.y + box.height / 2))
+      line.setAttribute('x2', String(box.x + box.width + 2))
+      line.setAttribute('y2', String(box.y + box.height / 2))
+      strikeLayer.appendChild(line)
+    }
+  }
+
+  function apply() {
+    let shown = null // nodes left undimmed (null: everything)
+    let lit = null // nodes highlighted
+    let litEdges = null // edges highlighted (null: follow their ends)
+    let overlayBadges = new Map()
+    const hidden = hiddenNodes()
+    if (view.path) {
+      shown = new Set(view.path)
+      lit = shown
+      litEdges = pathEdges(view.path)
+    } else if (view.reach) {
+      const { hops, walked } = reachFrom(view.reach.id, view.reach.direction, view.reach.depth)
+      shown = new Set(hops.keys())
+      lit = shown
+      litEdges = walked
+      // Hop counts on every node reached
+      for (const [id, n] of hops) if (n > 0) overlayBadges.set(id, String(n))
+    } else if (view.focus) {
+      ;[shown, litEdges] = neighbourhood(view.focus, view.depth)
+      lit = shown
+    } else if (view.overlay) {
+      const parts = overlayParts(view.overlay.name, view.overlay.keys)
+      shown = new Set(parts.nodes)
+      for (const id of parts.edges) ends.get(id).forEach((n) => shown.add(n))
+      lit = parts.nodes
+      litEdges = parts.edges.size ? parts.edges : null
+      overlayBadges = parts.badges
+    } else if (filtering()) {
+      shown = new Set(matching())
+      lit = view.query ? shown : null
+    }
+    for (const [id, el] of nodes) {
+      el.classList.toggle('usv-removed', removed.has(id))
+      el.classList.toggle('usv-hidden', hidden.has(id))
+      el.classList.toggle('usv-dim', shown !== null && !shown.has(id))
+      el.classList.toggle('usv-hl', lit !== null && lit.has(id))
+    }
+    const edgeOn = new Map()
+    const edgeHidden = new Map()
+    for (const [id, el] of edges) {
+      const [from, to] = ends.get(id)
+      const gone = hidden.has(from) || hidden.has(to) || collapsed.has(from)
+      const on = litEdges ? litEdges.has(id) : shown === null || (shown.has(from) && shown.has(to))
+      edgeOn.set(id, on)
+      edgeHidden.set(id, gone)
+      el.classList.toggle('usv-removed', scenario.edges.has(id) || removed.has(from) || removed.has(to))
+      el.classList.toggle('usv-hidden', gone)
+      el.classList.toggle('usv-dim', !on)
+      el.classList.toggle('usv-hl', !!litEdges && litEdges.has(id))
+    }
+    for (const hit of hitPaths) hit.classList.toggle('usv-hidden', !!edgeHidden.get(hit.getAttribute('data-edge-ref')))
+    // A shared rail dims (hides) only when every edge it carries does, lights when any does
+    const edgeRemoved = (id) => edges.get(id).classList.contains('usv-removed')
+    for (const rail of rails) {
+      rail.el.classList.toggle('usv-removed', rail.ids.length > 0 && rail.ids.every(edgeRemoved))
+      rail.el.classList.toggle('usv-hidden', rail.ids.length > 0 && rail.ids.every((id) => edgeHidden.get(id)))
+      rail.el.classList.toggle('usv-dim', rail.ids.length > 0 && rail.ids.every((id) => !edgeOn.get(id)))
+      rail.el.classList.toggle('usv-hl', !!litEdges && rail.ids.some((id) => litEdges.has(id)))
+    }
+    // Badges follow their node, edge labels their edge(s)
+    for (const el of badges) {
+      const id = el.getAttribute('data-ref')
+      el.classList.toggle('usv-hidden', hidden.has(id))
+      el.classList.toggle('usv-dim', shown !== null && !shown.has(id))
+    }
+    for (const el of edgeLabels) {
+      const ids = edgesByPair.get(`${el.getAttribute('data-from')}>${el.getAttribute('data-to')}`) || []
+      el.classList.toggle('usv-hidden', ids.length > 0 && ids.every((id) => edgeHidden.get(id)))
+      el.classList.toggle('usv-dim', ids.length > 0 && ids.every((id) => !edgeOn.get(id)))
+      el.classList.toggle('usv-removed', ids.length > 0 && ids.every(edgeRemoved))
+    }
+    // A group dims when none of its (nested) members is shown
+    if (usable) {
+      const live = new Set()
+      if (shown !== null) {
+        for (const id of shown) {
+          const entry = usable.nodes[id]
+          if (entry && entry.group) for (const g of ancestors(entry.group)) live.add(g)
+        }
+      }
+      for (const [id, el] of groups) el.classList.toggle('usv-dim', shown !== null && !live.has(id))
+    }
+    svg.classList.toggle('usv-filtered', shown !== null)
+    // Overlay values, and "+N" on folded nodes
+    const runtimeBadges = new Map(overlayBadges)
+    for (const id of collapsed) {
+      const n = foldedUnder(id, hidden)
+      if (n && !hidden.has(id)) runtimeBadges.set(id, `+${n}`)
+    }
+    lastBadges = Object.fromEntries(runtimeBadges)
+    drawBadges(runtimeBadges)
+    drawStrikes()
+    emit('view', state())
+  }
+
+  // ------------------------------------------------------------- keyboard
+  // The picture is one tab stop; arrows move a focus ring between nodes by
+  // position, Enter / Space select, Escape clears. Each node gets an
+  // accessible name; UIs announce the 'focus' event in an aria-live region.
+
+  let focused = null
+  const title = (usable && usable.title) || svg.getAttribute('data-usv-module') || 'diagram'
+  const savedA11y = { tabindex: svg.getAttribute('tabindex'), role: svg.getAttribute('role'), label: svg.getAttribute('aria-label') }
+  if (keyboard) {
+    svg.setAttribute('tabindex', '0')
+    svg.setAttribute('role', 'application')
+    svg.setAttribute('aria-label', `${title}: interactive diagram. Arrow keys move between nodes, Enter selects, Escape clears.`)
+    for (const [id, el] of nodes) {
+      const entry = usable ? usable.nodes[id] : null
+      const parts = [labelOf(id), (entry && entry.kind) || el.getAttribute('data-kind'), entry && entry.severity]
+      el.setAttribute('aria-label', parts.filter(Boolean).join(', '))
+    }
+  }
+
+  function centre(id) {
+    const el = nodes.get(id)
+    if (typeof el.getBBox !== 'function') return null
+    try {
+      const b = el.getBBox()
+      return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
+    } catch {
+      return null
+    }
+  }
+
+  /** The nearest visible node in a direction (drawing order when there is no layout, e.g. jsdom). */
+  function step(from, key) {
+    const order = [...nodes.keys()].filter((id) => !nodes.get(id).classList.contains('usv-hidden'))
+    if (!order.length) return null
+    if (!from || !order.includes(from)) return order[0]
+    if (key === 'Home') return order[0]
+    if (key === 'End') return order[order.length - 1]
+    const here = centre(from)
+    if (!here) {
+      const i = order.indexOf(from) + (key === 'ArrowRight' || key === 'ArrowDown' ? 1 : -1)
+      return order[Math.min(order.length - 1, Math.max(0, i))]
+    }
+    const [dx, dy] = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[key]
+    let best = null
+    let bestScore = Infinity
+    for (const id of order) {
+      if (id === from) continue
+      const c = centre(id)
+      if (!c) continue
+      const ax = c.x - here.x
+      const ay = c.y - here.y
+      const along = ax * dx + ay * dy
+      if (along <= 0) continue
+      const across = Math.abs(ax * dy - ay * dx)
+      const score = along + 2 * across // prefer straight ahead
+      if (score < bestScore) {
+        bestScore = score
+        best = id
+      }
+    }
+    return best || from
+  }
+
+  function setFocus(id) {
+    if (focused) mark({ type: 'node', id: focused }, 'usv-focus', false)
+    focused = id
+    if (focused) mark({ type: 'node', id: focused }, 'usv-focus', true)
+    emit('focus', focused ? { type: 'node', id: focused } : null, focused ? nodes.get(focused).getAttribute('aria-label') : '')
+  }
+
+  function onKey(event) {
+    const key = event.key
+    if (['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(key)) {
+      event.preventDefault()
+      setFocus(step(focused, key))
+    } else if ((key === 'Enter' || key === ' ') && focused) {
+      event.preventDefault()
+      select({ type: 'node', id: focused })
+    } else if (key === 'Escape') {
+      select(null)
+    }
+  }
+  if (keyboard) svg.addEventListener('keydown', onKey)
+
+  svg.addEventListener('click', onClick)
+  svg.addEventListener('pointerover', onOver)
+  svg.addEventListener('pointermove', onMove)
+  svg.addEventListener('pointerleave', onLeave)
+  svg.classList.add('usv-interactive')
+
+  return {
+    /** The model in use (null when view-only). */
+    model: usable,
+    /** True when the model's version is not one this core understands. */
+    viewOnly: !usable,
+
+    get selected() {
+      return selected
+    },
+
+    /** Select a {type, id} ref (null clears). Unknown refs clear. */
+    select,
+    clear() {
+      select(null)
+    },
+
+    /** The drawn element of a ref. */
+    element,
+
+    /** The model entry (node / edge / group) of a ref, or null. */
+    lookup(r) {
+      if (!r || !usable) return null
+      if (r.type === 'node') return usable.nodes[r.id] || null
+      if (r.type === 'group') return usable.groups[r.id] || null
+      return usable.edges.find((e) => e.id === r.id) || null
+    },
+
+    /** Display-ready details of a ref for tooltips / panels (see describe()). */
+    describe(r) {
+      return describe(usable, r)
+    },
+
+    /** Search labels and ids (case-insensitive substring; '' clears). Returns the matching node ids. */
+    search(text) {
+      view.query = String(text || '').trim()
+      view.focus = null
+      view.path = null
+      view.overlay = null
+      view.reach = null
+      apply()
+      return state().matches || []
+    },
+
+    /** Filter one dimension (kind, severity, group, or a model facet) to some values; empty/null clears it. */
+    filter(name, values) {
+      const wanted = new Set([].concat(values || []).map(String))
+      if (wanted.size) view.filters[name] = wanted
+      else delete view.filters[name]
+      view.focus = null
+      view.path = null
+      view.overlay = null
+      view.reach = null
+      apply()
+      return state().matches || []
+    },
+
+    /** Focus a node and its neighbours up to `depth` hops (null clears). */
+    neighbours(id, { depth = 1 } = {}) {
+      view.focus = id && nodes.has(id) ? id : null
+      view.depth = Math.max(1, depth)
+      view.path = null
+      view.reach = null
+      apply()
+    },
+
+    /**
+     * Show what a node reaches ('out') or what reaches it ('in'), following
+     * the links in their direction, with hop counts (null clears). Returns
+     * {node id: hops}.
+     */
+    reach(id, { direction = 'out', depth = Infinity } = {}) {
+      view.reach = id && nodes.has(id) ? { id, direction: direction === 'in' ? 'in' : 'out', depth: Math.max(1, depth) } : null
+      view.focus = null
+      view.path = null
+      view.overlay = null
+      apply()
+      return view.reach ? Object.fromEntries(reachFrom(view.reach.id, view.reach.direction, view.reach.depth).hops) : {}
+    },
+
+    /** Nodes a node has links to ('out') or from ('in'), drawn or implied: whether reach() has anything to show. */
+    canReach(id, direction = 'out') {
+      const index = direction === 'in' ? backward : forward
+      return !!index.get(id) && index.get(id).size > 0
+    },
+
+    /**
+     * Set the what-if scenario (null clears it): nodes removed (patched,
+     * taken offline), edges blocked, ids mitigated (module items such as
+     * threats). Reachability and findPaths() follow it; removed elements
+     * are struck through. Returns the summary: attack paths and reachable
+     * source / target pairs before -> after, the pairs cut off, and nodes
+     * reachable from the entry points before -> after.
+     */
+    whatIf(next) {
+      const { removeNodes = [], removeEdges = [], mitigate = [] } = next || {}
+      scenario.nodes = new Set([].concat(removeNodes).filter((id) => nodes.has(id)))
+      scenario.edges = new Set([].concat(removeEdges).filter((id) => edges.has(id)))
+      scenario.mitigated = new Set([].concat(mitigate).map(String))
+      removed = withDependents(scenario.nodes)
+      scenarioSummary = scenarioActive() ? summarize() : null
+      apply()
+      return scenarioSummary
+    },
+
+    /**
+     * The what-if action the module offers on an element ('Mark patched',
+     * 'Block'...), or null. toggleWhatIf() adds it to / takes it out of
+     * the scenario.
+     */
+    whatIfAction(r) {
+      if (!r || !usable) return null
+      const actions = WHAT_IF_ACTIONS[usable.module] || {}
+      if (r.type === 'edge') return edges.has(r.id) ? actions.edge || null : null
+      if (r.type !== 'node' || !nodes.has(r.id)) return null
+      return (actions.node || {})[valuesOf(r.id, 'kind')[0]] || null
+    },
+    /** Whether an element is in the scenario: 'removed' (chosen), 'dependent' (needs a removed one) or null. */
+    whatIfState(r) {
+      if (!r) return null
+      if (r.type === 'edge') return scenario.edges.has(r.id) ? 'removed' : null
+      if (scenario.nodes.has(r.id)) return 'removed'
+      return removed.has(r.id) ? 'dependent' : null
+    },
+    toggleWhatIf(r) {
+      if (!this.whatIfAction(r)) return scenarioSummary
+      const key = r.type === 'edge' ? 'edges' : 'nodes'
+      const next = new Set(scenario[key])
+      if (next.has(r.id)) next.delete(r.id)
+      else next.add(r.id)
+      return this.whatIf({
+        removeNodes: key === 'nodes' ? [...next] : [...scenario.nodes],
+        removeEdges: key === 'edges' ? [...next] : [...scenario.edges],
+        mitigate: [...scenario.mitigated]
+      })
+    },
+
+    /** Threats on an element (threat models), in the order of its "Threats" list: [{id, category, cvss, mitigated}]. */
+    threatsOf(r) {
+      if (!r) return []
+      return threatItems
+        .filter((t) => t.ref === r.id && (r.type === 'edge' ? edges.has(r.id) : nodes.has(r.id)))
+        .map((t) => ({ id: String(t.id), category: t.category, cvss: typeof t.cvss === 'number' ? t.cvss : null, mitigated: scenario.mitigated.has(String(t.id)) }))
+    },
+    /** Mark a threat mitigated in the scenario, or take the mark back. */
+    toggleMitigated(id) {
+      const next = new Set(scenario.mitigated)
+      if (next.has(String(id))) next.delete(String(id))
+      else if (threatItems.some((t) => String(t.id) === String(id))) next.add(String(id))
+      else return scenarioSummary
+      return this.whatIf({ removeNodes: [...scenario.nodes], removeEdges: [...scenario.edges], mitigate: [...next] })
+    },
+
+    /** Simple paths from source to target under the scenario, within the library's limits. */
+    findPaths(source, target, options = {}) {
+      return pathsBetween(source, target, options)
+    },
+
+    /** Highlight a path given as node ids (null clears). */
+    showPath(ids) {
+      const path = (ids || []).filter((id) => nodes.has(id))
+      view.path = path.length ? path : null
+      view.focus = null
+      view.reach = null
+      apply()
+    },
+
+    /** Model views that can be shown as overlays: [{name, title, keys}] (keys empty: on / off). */
+    overlays() {
+      if (!usable || !usable.views) return []
+      return Object.entries(usable.views)
+        .filter(
+          ([name, data]) =>
+            // a plain value (a name, a number) is model data, never an overlay
+            !NOT_OVERLAYS.has(name) && data && typeof data === 'object' && (Array.isArray(data) ? data.length : Object.keys(data).length)
+        )
+        .map(([name, data]) => ({
+          name,
+          title: OVERLAY_TITLES[name] || name,
+          keys: Array.isArray(data)
+            ? data.filter((item) => item && Array.isArray(item.path)).map((item) => item.id)
+            : Object.keys(data)
+        }))
+    },
+
+    /** Show an overlay for some of its keys (all when empty); a null name clears it. */
+    overlay(name, keys = []) {
+      view.overlay = name ? { name, keys: [].concat(keys || []).map(String) } : null
+      view.focus = null
+      view.path = null
+      view.reach = null
+      apply()
+    },
+
+    /** Fold / unfold a node's subtree (nodes reached only through it hide; layout never moves). */
+    collapse(id) {
+      if (nodes.has(id) && children.has(id)) collapsed.add(id)
+      apply()
+    },
+    expand(id) {
+      collapsed.delete(id)
+      apply()
+    },
+    toggleCollapse(id) {
+      if (collapsed.has(id)) collapsed.delete(id)
+      else if (nodes.has(id) && children.has(id)) collapsed.add(id)
+      apply()
+    },
+    /** True when a node has children to fold. */
+    canCollapse(id) {
+      return children.has(id) && children.get(id).size > 0
+    },
+    /** Fold every node at `depth` hops below the roots (1: the roots' children). */
+    collapseToDepth(depth) {
+      collapsed.clear()
+      let level = [...nodes.keys()].filter((id) => !(parents.get(id) || new Set()).size)
+      const seen = new Set(level)
+      for (let d = 0; d < depth && level.length; d++) {
+        const next = []
+        for (const id of level) {
+          for (const c of children.get(id) || []) {
+            if (!seen.has(c)) {
+              seen.add(c)
+              next.push(c)
+            }
+          }
+        }
+        level = next
+      }
+      for (const id of level) if (children.has(id)) collapsed.add(id)
+      apply()
+    },
+    expandAll() {
+      collapsed.clear()
+      apply()
+    },
+
+    /** Clear search, filters, neighbour focus, path and overlay (selection, folding and the what-if scenario are kept). */
+    reset() {
+      view.query = ''
+      view.filters = {}
+      view.focus = null
+      view.path = null
+      view.overlay = null
+      view.reach = null
+      apply()
+    },
+
+    /** Current search, filters, focus, path and matching node ids. */
+    state,
+
+    /** The node the keyboard focus ring is on (id or null). */
+    get focused() {
+      return focused
+    },
+
+    /** Subscribe to 'select' (ref|null), 'hover' (ref|null, {clientX, clientY}), 'view' (state) or 'focus' (ref|null, accessible name); returns unsubscribe. */
+    on(name, fn) {
+      listeners[name].add(fn)
+      return () => listeners[name].delete(fn)
+    },
+
+    /** Remove listeners, classes and runtime layers. */
+    destroy() {
+      svg.removeEventListener('click', onClick)
+      svg.removeEventListener('pointerover', onOver)
+      svg.removeEventListener('pointermove', onMove)
+      svg.removeEventListener('pointerleave', onLeave)
+      svg.removeEventListener('keydown', onKey)
+      if (focused) mark({ type: 'node', id: focused }, 'usv-focus', false)
+      if (keyboard) {
+        for (const [name, value] of [['tabindex', savedA11y.tabindex], ['role', savedA11y.role], ['aria-label', savedA11y.label]]) {
+          if (value === null) svg.removeAttribute(name)
+          else svg.setAttribute(name, value)
+        }
+        for (const el of nodes.values()) el.removeAttribute('aria-label')
+      }
+      mark(selected, 'usv-selected', false)
+      mark(hovered, 'usv-hover', false)
+      for (const el of svg.querySelectorAll('.usv-dim, .usv-hl, .usv-hidden, .usv-removed')) {
+        el.classList.remove('usv-dim', 'usv-hl', 'usv-hidden', 'usv-removed')
+      }
+      svg.classList.remove('usv-interactive', 'usv-has-selection', 'usv-filtered')
+      for (const g of runtime) g.remove()
+      runtime.length = 0
+      for (const set of Object.values(listeners)) set.clear()
+    }
+  }
+}
+
+/**
+ * Display-ready details of a drawn element: plain strings and arrays only,
+ * for the UI to set as text (never as HTML).
+ *
+ * @returns {{type, id, title, kind, severity, cvss, group, description, fields, lists, tags, facets, from, to}|null}
+ */
+export function describe(model, r) {
+  if (!model || !r) return null
+  let entry = null
+  if (r.type === 'node') entry = model.nodes[r.id]
+  else if (r.type === 'group') entry = model.groups[r.id]
+  else entry = model.edges.find((e) => e.id === r.id)
+  if (!entry) return null
+
+  const label = (id) => (model.nodes[id] && model.nodes[id].label) || id
+  const link = (id) => ({ id, label: label(id) })
+  let title = entry.label || r.id
+  if (r.type === 'edge' && !entry.label) title = `${label(entry.from)} → ${label(entry.to)}`
+
+  // Cross-references the UI can follow: a node's neighbours, its group, a group's members
+  const connections = { to: [], from: [] }
+  if (r.type === 'node') {
+    const seen = { to: new Set(), from: new Set() }
+    for (const e of model.edges) {
+      if (e.from === r.id && e.to !== r.id && !seen.to.has(e.to)) {
+        seen.to.add(e.to)
+        connections.to.push(link(e.to))
+      }
+      if (e.to === r.id && e.from !== r.id && !seen.from.has(e.from)) {
+        seen.from.add(e.from)
+        connections.from.push(link(e.from))
+      }
+    }
+  }
+  return {
+    type: r.type,
+    id: r.id,
+    title: String(title),
+    kind: entry.kind || '',
+    severity: entry.severity || null,
+    cvss: typeof entry.cvss === 'number' ? entry.cvss : null,
+    group: entry.group ? (model.groups[entry.group] || {}).label || entry.group : null,
+    description: entry.description || null,
+    fields: (entry.fields || []).map((f) => ({ label: String(f.label), value: String(f.value) })),
+    lists: (entry.lists || []).map((l) => ({ label: String(l.label), items: l.items.map(String) })),
+    tags: (entry.tags || []).map(String),
+    // As shown: a module's own wording (views.facet_labels) replaces the raw values
+    facets: Object.fromEntries(
+      Object.entries(entry.facets || {}).map(([k, v]) => [
+        k,
+        Array.isArray(v) ? v.map((x) => facetLabel(model, k, x)) : facetLabel(model, k, v)
+      ])
+    ),
+    from: r.type === 'edge' ? label(entry.from) : null,
+    to: r.type === 'edge' ? label(entry.to) : null,
+    members: r.type === 'group' ? (entry.members || []).length : null,
+    // ids to follow (select + centre)
+    fromId: r.type === 'edge' ? entry.from : null,
+    toId: r.type === 'edge' ? entry.to : null,
+    groupId: entry.group || null,
+    memberList: r.type === 'group' ? (entry.members || []).map(link) : [],
+    connections
+  }
+}
+
+// Security identifiers in text, linked to their reference pages (ATLAS before ATT&CK: AML.T0051 is not T0051)
+const REF_PATTERN = /\b(AML\.T\d{4}(?:\.\d{3})?)|\b(CVE-\d{4}-\d{4,})\b|\b(CWE-\d+)\b|\b(T\d{4}(?:\.\d{3})?)\b/g
+
+function refUrl(atlas, cve, cwe, attack) {
+  if (atlas) return `https://atlas.mitre.org/techniques/${atlas}`
+  if (cve) return `https://nvd.nist.gov/vuln/detail/${cve}`
+  if (cwe) return `https://cwe.mitre.org/data/definitions/${cwe.slice(4)}.html`
+  const [technique, sub] = attack.split('.')
+  return `https://attack.mitre.org/techniques/${technique}/${sub ? `${sub}/` : ''}`
+}
+
+/**
+ * A facet value as shown: a group's label, the model's own wording
+ * (`views.facet_labels`, e.g. a kill chain's legend) or the value itself.
+ */
+export function facetLabel(model, name, value) {
+  if (!model) return value
+  if (name === 'group') return (model.groups[value] || {}).label || value
+  const labels = ((model.views || {}).facet_labels || {})[name] || {}
+  return Object.prototype.hasOwnProperty.call(labels, value) ? String(labels[value]) : value
+}
+
+/**
+ * Engagements [IV7.11]: where else an element appears, from the engagement's
+ * shared links ([{key, kind, value, refs: [{picture, type, id}]}]).
+ *
+ * @returns {{picture: string, type: string, id: string, reasons: string[]}[]} one entry per other element
+ */
+export function crossReferences(links, picture, r) {
+  if (!Array.isArray(links) || !r) return []
+  const out = new Map()
+  for (const link of links) {
+    if (!link || !Array.isArray(link.refs)) continue
+    if (!link.refs.some((x) => x.picture === picture && x.id === r.id && x.type === r.type)) continue
+    for (const x of link.refs) {
+      if (x.picture === picture) continue
+      const key = `${x.picture}/${x.type}/${x.id}`
+      if (!out.has(key)) out.set(key, { picture: x.picture, type: x.type, id: x.id, reasons: [] })
+      const reason = link.kind === 'label' ? 'same name' : link.value
+      if (!out.get(key).reasons.includes(reason)) out.get(key).reasons.push(reason)
+    }
+  }
+  return [...out.values()]
+}
+
+/**
+ * Split text into parts, linking CVE, CWE, MITRE ATT&CK and ATLAS identifiers.
+ * The UI sets each part as text (an <a> for linked ones): nothing is parsed as HTML.
+ *
+ * @returns {{text: string, href?: string}[]}
+ */
+export function linkify(text) {
+  const value = String(text)
+  const parts = []
+  let last = 0
+  for (const match of value.matchAll(REF_PATTERN)) {
+    if (match.index > last) parts.push({ text: value.slice(last, match.index) })
+    parts.push({ text: match[0], href: refUrl(match[1], match[2], match[3], match[4]) })
+    last = match.index + match[0].length
+  }
+  if (last < value.length || !parts.length) parts.push({ text: value.slice(last) })
+  return parts
+}
+
+/** http(s) links only: anything else (javascript:, data:, relative) is shown as text. */
+export function safeHref(value) {
+  try {
+    const url = new URL(String(value))
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : null
+  } catch {
+    return null
+  }
+}
+
+/** Read a deep link: "#node=<id>" and/or "#path=<id>,<id>,..." (ids as drawn). */
+export function parseHash(hash) {
+  const params = new URLSearchParams(String(hash || '').replace(/^#/, ''))
+  const path = (params.get('path') || '').split(',').filter(Boolean)
+  // whatif=n:<node>,e:<edge>,m:<threat> (each id percent-encoded)
+  let whatIf = null
+  for (const item of (params.get('whatif') || '').split(',').filter(Boolean)) {
+    const key = { n: 'removeNodes', e: 'removeEdges', m: 'mitigate' }[item.slice(0, 1)]
+    if (!key || item[1] !== ':') continue
+    let id
+    try {
+      id = decodeURIComponent(item.slice(2))
+    } catch {
+      continue
+    }
+    whatIf = whatIf || { removeNodes: [], removeEdges: [], mitigate: [] }
+    whatIf[key].push(id)
+  }
+  return { node: params.get('node') || null, path: path.length ? path : null, whatIf }
+}
+
+/** Write a deep link for a selected node, a path and / or a what-if scenario. */
+export function formatHash({ node = null, path = null, whatIf = null } = {}) {
+  const params = new URLSearchParams()
+  if (node) params.set('node', node)
+  if (path && path.length) params.set('path', path.join(','))
+  if (whatIf) {
+    const items = [
+      ...(whatIf.removeNodes || []).map((id) => `n:${encodeURIComponent(id)}`),
+      ...(whatIf.removeEdges || []).map((id) => `e:${encodeURIComponent(id)}`),
+      ...(whatIf.mitigate || []).map((id) => `m:${encodeURIComponent(id)}`)
+    ]
+    if (items.length) params.set('whatif', items.join(','))
+  }
+  const text = params.toString()
+  return text ? `#${text}` : ''
+}
+
+/*
+ * VULNEX -Universal Security Visualization Library-
+ *
+ * File: usv_page.js
+ * Author: Simon Roses Femerling
+ * Created: 2026-11-26
+ * Last Modified: 2026-11-26
+ * Version: 0.7.0
+ * License: Apache-2.0
+ * Copyright (c) 2026 VULNEX. All rights reserved.
+ * https://www.vulnex.com
+ *
+ * Page UI of the interactive HTML export [IV4.2]: the web app's interactive
+ * view without Vue. html_export.py inlines usv_interactive.js and this file
+ * as one module script (the import line below is dropped there) under a
+ * CSP that allows only that script. Everything from the model is set as
+ * text (textContent); only http(s) values become links.
+ */
+
+
+const STRIDE_TITLES = {
+  S: 'Spoofing',
+  T: 'Tampering',
+  R: 'Repudiation',
+  I: 'Information disclosure',
+  D: 'Denial of service',
+  E: 'Elevation of privilege'
+}
+const METRIC_LABELS = {
+  time_to_detect_min: 'Time to detect',
+  time_to_contain_min: 'Time to contain',
+  time_to_resolve_min: 'Time to resolve'
+}
+const FACET_TITLES = { kind: 'Kind', severity: 'Severity', group: 'Group' }
+
+/** Create an element with a class and optional text (always text, never HTML). */
+function el(tag, cls, text) {
+  const node = document.createElement(tag)
+  if (cls) node.className = cls
+  if (text !== undefined && text !== null) node.textContent = String(text)
+  return node
+}
+
+function button(text, onClick, cls = 'btn') {
+  const b = el('button', cls, text)
+  b.type = 'button'
+  b.addEventListener('click', onClick)
+  return b
+}
+
+/** Text with CVE / CWE / ATT&CK / ATLAS ids linked (each part set as text). */
+function linked(tag, cls, text) {
+  const node = el(tag, cls)
+  const whole = safeHref(text)
+  const parts = whole ? [{ text, href: whole }] : linkify(text)
+  for (const part of parts) {
+    if (!part.href) {
+      node.append(document.createTextNode(part.text))
+      continue
+    }
+    const a = el('a', null, part.text)
+    a.href = part.href
+    a.target = '_blank'
+    a.rel = 'noopener noreferrer'
+    node.append(a)
+  }
+  return node
+}
+
+function duration(minutes) {
+  const m = Math.round(minutes)
+  if (m < 60) return `${m}m`
+  const h = Math.floor(m / 60)
+  return h < 48 ? `${h}h ${m % 60}m` : `${Math.floor(h / 24)}d ${h % 24}h`
+}
+
+/**
+ * Mount the page UI.
+ *
+ * @param {object} parts - {stage, viewport, bar, details, tip, model}
+ * @returns {object} the core controller (for tests)
+ */
+/**
+ * Mount the page UI on a picture. Options for pages holding several pictures
+ * (engagements): hashPrefix ("picture=x&") goes before this picture's link
+ * state; alsoIn(ref) lists the same thing in other pictures, as
+ * [{text, title, go()}]. The returned controller also has follow(ref)
+ * (select and show) and unmount() (remove listeners and the UI).
+ */
+export function mountPage({ stage, viewport, bar, details, tip, model, findings = null, hashPrefix = '', alsoIn = null }) {
+  const svg = stage.querySelector('svg')
+  const ctl = attach(svg, model)
+  // Listeners on elements that outlive this picture go when it is unmounted
+  const lifetime = new AbortController()
+  const signal = lifetime.signal
+  const isTree = svg.getAttribute('data-usv-module') === 'attacktrees'
+
+  // ------------------------------------------------------------ zoom / pan
+  const zoom = { k: 1, x: 0, y: 0 }
+  let drag = null
+  let dragMoved = false
+  const applyZoom = () => {
+    stage.style.transform = `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.k})`
+  }
+  const zoomBy = (f) => {
+    zoom.k = Math.min(5, Math.max(0.25, zoom.k * f))
+    applyZoom()
+  }
+  viewport.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault()
+      zoomBy(e.deltaY > 0 ? 0.9 : 1.1)
+    },
+    { passive: false, signal }
+  )
+  viewport.addEventListener(
+    'mousedown',
+    (e) => {
+      drag = { x: e.clientX - zoom.x, y: e.clientY - zoom.y, sx: e.clientX, sy: e.clientY }
+      dragMoved = false
+    },
+    { signal }
+  )
+  window.addEventListener(
+    'mousemove',
+    (e) => {
+      if (!drag) return
+      if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 3) dragMoved = true
+      zoom.x = e.clientX - drag.x
+      zoom.y = e.clientY - drag.y
+      applyZoom()
+    },
+    { signal }
+  )
+  window.addEventListener(
+    'mouseup',
+    () => {
+      drag = null
+    },
+    { signal }
+  )
+  // The click that ends a pan is not a selection
+  viewport.addEventListener(
+    'click',
+    (e) => {
+      if (dragMoved) {
+        e.stopPropagation()
+        dragMoved = false
+      }
+    },
+    { capture: true, signal }
+  )
+  function panTo(id) {
+    const target = ctl.element({ type: 'node', id })
+    if (!target) return
+    const box = target.getBoundingClientRect()
+    const view = viewport.getBoundingClientRect()
+    zoom.x += view.left + view.width / 2 - (box.left + box.width / 2)
+    zoom.y += view.top + view.height / 2 - (box.top + box.height / 2)
+    applyZoom()
+  }
+
+  // --------------------------------------------------------------- toolbar
+  const row = el('div', 'row')
+  const zoomOut = button('−', () => zoomBy(0.8))
+  const zoomIn = button('+', () => zoomBy(1.25))
+  const zoomReset = button('⟲', () => {
+    Object.assign(zoom, { k: 1, x: 0, y: 0 })
+    applyZoom()
+  })
+  zoomOut.title = 'Zoom out'
+  zoomIn.title = 'Zoom in'
+  zoomReset.title = 'Reset view'
+  const search = el('input', 'search')
+  search.type = 'search'
+  search.placeholder = 'Search nodes  ( / )'
+  search.setAttribute('aria-label', 'Search nodes')
+  const count = el('span', 'count')
+  count.setAttribute('aria-live', 'polite')
+  const filtersBtn = button('Filters', () => {
+    filterRows.hidden = !filterRows.hidden
+  })
+  // View (overlays, metrics, folding) and Paths open their rows on demand [IV6.3]
+  const viewBtn = button('View ▾', () => {
+    overlayRows.hidden = !overlayRows.hidden
+    pathLine.hidden = true
+  })
+  const pathsBtn = button('Paths ▾', () => {
+    pathLine.hidden = !pathLine.hidden
+    overlayRows.hidden = true
+  })
+  const modeChip = el('span', 'mode-chip')
+  modeChip.hidden = true
+  const clearBtn = button('Clear', () => {
+    cursor = -1
+    search.value = ''
+    ctl.reset()
+    paths = []
+    renderPath()
+  })
+  row.append(zoomOut, zoomIn, zoomReset, search, count, filtersBtn, viewBtn, pathsBtn, modeChip, clearBtn)
+  bar.append(row)
+
+  let cursor = -1
+  search.addEventListener('input', () => {
+    cursor = -1
+    ctl.search(search.value)
+  })
+  search.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return
+    e.preventDefault()
+    const matches = ctl.state().matches || []
+    if (!matches.length) return
+    cursor = (cursor + (e.shiftKey ? -1 : 1) + matches.length) % matches.length
+    ctl.select({ type: 'node', id: matches[cursor] })
+    panTo(matches[cursor])
+    renderBar(ctl.state())
+  })
+
+  // Filters: one chip row per facet
+  const filterRows = el('div', 'rows')
+  filterRows.hidden = true
+  const facets = Object.entries((model && model.facets) || {}).filter(([, values]) => values.length > 1)
+  const overlayNames = new Set(ctl.overlays().map((ov) => ov.name))
+  filtersBtn.hidden = !facets.length
+  for (const [name, values] of facets) {
+    const line = el('div', 'line')
+    // A facet that is also an overlay (stride, coverage): say which row filters
+    const title = FACET_TITLES[name] || name.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase())
+    line.append(el('span', 'line-title', overlayNames.has(name) ? `${title} filter` : title))
+    for (const value of values) {
+      const label = facetLabel(model, name, value)
+      const chip = button(label, () => {
+        const current = new Set(ctl.state().filters[name] || [])
+        if (current.has(value)) current.delete(value)
+        else current.add(value)
+        cursor = -1
+        ctl.filter(name, [...current])
+      }, 'chip')
+      chip.dataset.facet = name
+      chip.dataset.value = value
+      line.append(chip)
+    }
+    filterRows.append(line)
+  }
+  bar.append(filterRows)
+
+  // Overlays, response metrics, folding
+  const overlayRows = el('div', 'rows')
+  for (const ov of ctl.overlays()) {
+    const line = el('div', 'line')
+    line.append(el('span', 'line-title', ov.title))
+    if (ov.keys.length) {
+      for (const key of ov.keys) {
+        const chip = button(key.replace(/_/g, ' '), () => {
+          const active = ctl.state().overlay
+          const keys = new Set(active && active.name === ov.name ? active.keys : [])
+          if (keys.has(key)) keys.delete(key)
+          else keys.add(key)
+          ctl.overlay(keys.size ? ov.name : null, [...keys])
+        }, 'chip')
+        chip.title = STRIDE_TITLES[key] || key
+        chip.dataset.overlay = ov.name
+        chip.dataset.key = key
+        line.append(chip)
+      }
+    } else {
+      const chip = button('Off', () => {
+        const active = ctl.state().overlay
+        ctl.overlay(active && active.name === ov.name ? null : ov.name)
+      }, 'chip')
+      chip.dataset.overlay = ov.name
+      line.append(chip)
+    }
+    overlayRows.append(line)
+  }
+  const metrics = (model && model.views && model.views.metrics) || {}
+  const metricEntries = Object.entries(metrics).filter(([, v]) => typeof v === 'number')
+  if (metricEntries.length) {
+    const line = el('div', 'line')
+    line.append(el('span', 'line-title', 'Response'))
+    for (const [key, minutes] of metricEntries) line.append(el('span', 'metric', `${METRIC_LABELS[key] || key} ${duration(minutes)}`))
+    overlayRows.append(line)
+  }
+  if (isTree) {
+    const line = el('div', 'line')
+    line.append(el('span', 'line-title', 'Fold'))
+    for (const depth of [1, 2, 3]) line.append(button(`depth ${depth}`, () => ctl.collapseToDepth(depth), 'chip'))
+    line.append(button('Expand all', () => ctl.expandAll(), 'chip'))
+    overlayRows.append(line)
+  }
+  overlayRows.hidden = true
+  viewBtn.hidden = !overlayRows.childElementCount
+  if (overlayRows.childElementCount) bar.append(overlayRows)
+
+  // Attack paths: the source / target pairs precomputed in the model (no server here)
+  const pairs = (model && model.views && model.views.attack_paths) || []
+  let paths = []
+  let pathIndex = 0
+  const pathLine = el('div', 'line')
+  const pathInfo = el('span', 'count')
+  const select = el('select', 'pairs')
+  if (pairs.length) {
+    select.setAttribute('aria-label', 'Attack path')
+    select.append(new Option('Attack paths…', ''))
+    pairs.forEach((pair, i) => {
+      const name = (id) => (model.nodes[id] || {}).label || id
+      select.append(new Option(`${name(pair.source)} → ${name(pair.target)}`, String(i)))
+    })
+    select.addEventListener('change', () => {
+      paths = pathsFor(select.value)
+      pathIndex = 0
+      renderPath()
+    })
+    const prev = button('‹', () => step(-1))
+    const next = button('›', () => step(1))
+    prev.title = 'Previous path'
+    next.title = 'Next path'
+    pathLine.append(el('span', 'line-title', 'Paths'), select, prev, pathInfo, next)
+    bar.append(pathLine)
+  }
+  pathLine.hidden = true
+  pathsBtn.hidden = !pairs.length
+
+  // What-if scenario: what it changes and its effect before -> after [IV7.5]
+  const scenarioLine = el('div', 'line scenario')
+  scenarioLine.hidden = true
+  bar.append(scenarioLine)
+  function renderScenario(whatIf) {
+    scenarioLine.replaceChildren()
+    scenarioLine.hidden = !whatIf
+    if (!whatIf) return
+    const label = (id) => (model && model.nodes[id] && model.nodes[id].label) || id
+    const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
+    const changes = [
+      whatIf.removeNodes.length ? `${plural(whatIf.removeNodes.length, 'element')} removed` : '',
+      whatIf.alsoRemoved.length ? `${whatIf.alsoRemoved.length} with them` : '',
+      // Privilege gradients draw influences; elsewhere a connection is blocked
+      whatIf.removeEdges.length
+        ? model && model.module === 'privilegegradient'
+          ? `${plural(whatIf.removeEdges.length, 'influence')} removed`
+          : `${plural(whatIf.removeEdges.length, 'connection')} blocked`
+        : '',
+      whatIf.mitigate.length ? `${plural(whatIf.mitigate.length, 'threat')} mitigated` : ''
+    ].filter(Boolean)
+    scenarioLine.append(el('span', 'line-title', 'What-if'), el('span', null, changes.join(', ')))
+    const s = whatIf.summary
+    const metric = (text, better) => scenarioLine.append(el('span', better ? 'metric better' : 'metric', text))
+    if (s && s.pairs.total) {
+      metric(`Attack paths ${s.paths.before} → ${s.paths.after}`, s.paths.after < s.paths.before)
+      metric(`Targets reachable ${s.pairs.before} → ${s.pairs.after} of ${s.pairs.total}`, s.pairs.after < s.pairs.before)
+    }
+    if (s && s.entries.length) metric(`Reachable from entry points ${s.reachable.before} → ${s.reachable.after}`, s.reachable.after < s.reachable.before)
+    if (s && s.threats.before) {
+      metric(`Open threats ${s.threats.before} → ${s.threats.after}`, s.threats.after < s.threats.before)
+      const changed = Object.entries(s.threats.byCategory).filter(([, n]) => n.after !== n.before)
+      if (changed.length) scenarioLine.append(el('span', 'muted', changed.map(([letter, n]) => `${letter} ${n.before}→${n.after}`).join(' · ')))
+    }
+    if (s && s.inversions.before) metric(`Inversions ${s.inversions.before} → ${s.inversions.after}`, s.inversions.after < s.inversions.before)
+    if (s && s.entries.length && s.zones.before.length) {
+      metric(`Zones reachable ${s.zones.before.length} → ${s.zones.after.length}`, s.zones.after.length < s.zones.before.length)
+      const lost = s.zones.before.filter((z) => !s.zones.after.includes(z))
+      const zoneLabel = (id) => (model && model.groups[id] && model.groups[id].label) || id
+      if (lost.length) scenarioLine.append(el('span', 'muted', `No longer reached: ${lost.map(zoneLabel).join(', ')}`))
+    }
+    if (s && s.closed.length) scenarioLine.append(el('span', 'muted', `Cut off: ${s.closed.map(([a, b]) => `${label(a)} → ${label(b)}`).join(', ')}`))
+    scenarioLine.append(button('Reset', () => {
+      ctl.whatIf(null)
+      renderDetails(ctl.selected)
+    }))
+  }
+  // Searched in the browser, so they follow the what-if scenario
+  function pathsFor(value) {
+    if (value === '' || !pairs[Number(value)]) return []
+    const pair = pairs[Number(value)]
+    return ctl.findPaths(pair.source, pair.target)
+  }
+  let pathScenario = ''
+  ctl.on('view', (state) => {
+    const key = JSON.stringify(state.whatIf && [state.whatIf.removeNodes, state.whatIf.removeEdges])
+    if (key === pathScenario) return
+    pathScenario = key
+    if (select.value !== '') {
+      paths = pathsFor(select.value)
+      pathIndex = 0
+      renderPath()
+    }
+  })
+  function step(d) {
+    pathIndex = Math.min(paths.length - 1, Math.max(0, pathIndex + d))
+    renderPath()
+  }
+  function renderPath() {
+    const path = paths[pathIndex]
+    ctl.showPath(path || null)
+    if (path) panTo(path[0])
+    pathInfo.textContent = path ? `${pathIndex + 1}/${paths.length} · ${path.length - 1} steps` : select.value !== '' ? 'no path' : ''
+  }
+
+  function renderBar(state) {
+    count.textContent = state.matches
+      ? `${state.matches.length} match${state.matches.length === 1 ? '' : 'es'}${cursor >= 0 ? ` · ${cursor + 1}/${state.matches.length}` : ''}`
+      : ''
+    const n = Object.values(state.filters).reduce((a, v) => a + v.length, 0)
+    filtersBtn.textContent = n ? `Filters (${n})` : 'Filters'
+    for (const chip of filterRows.querySelectorAll('.chip')) {
+      chip.classList.toggle('on', (state.filters[chip.dataset.facet] || []).includes(chip.dataset.value))
+    }
+    for (const chip of overlayRows.querySelectorAll('[data-overlay]')) {
+      const on = !!state.overlay && state.overlay.name === chip.dataset.overlay && (!chip.dataset.key || state.overlay.keys.includes(chip.dataset.key))
+      chip.classList.toggle('on', on)
+      if (!chip.dataset.key) chip.textContent = on ? 'On' : 'Off'
+    }
+    const label = (id) => (model && model.nodes[id] && model.nodes[id].label) || id
+    const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
+    const mode = state.path
+      ? `Path: ${state.path.length - 1} steps`
+      : state.reach
+        ? `${state.reach.direction === 'in' ? 'Can reach' : 'Reachable from'} ${label(state.reach.id)}: ${plural(Object.keys(state.reach.hops).length - 1, 'node')}`
+        : state.focus
+          ? `Neighbours of ${label(state.focus)}`
+          : ''
+    modeChip.textContent = mode
+    modeChip.hidden = !mode
+    clearBtn.hidden = !(state.query || n || state.focus || state.reach || state.path || state.overlay)
+    renderScenario(state.whatIf)
+  }
+
+  // ------------------------------------------------------- details / tooltip
+  function renderDetails(selected) {
+    details.replaceChildren()
+    const info = selected && ctl.describe(selected)
+    details.hidden = !info
+    if (!info) return
+    const head = el('div', 'head')
+    head.append(el('span', 'type', { node: 'Node', edge: 'Connection', group: 'Group' }[info.type]))
+    head.append(button('×', () => ctl.clear(), 'close'))
+    details.append(head, el('h2', null, info.title))
+    const chips = el('div', 'chips')
+    for (const text of [info.kind, info.severity, info.cvss !== null ? `CVSS ${info.cvss.toFixed(1)}` : null]) {
+      if (text) chips.append(el('span', 'tag', text))
+    }
+    if (info.group) chips.append(button(`in ${info.group}`, () => follow({ type: 'group', id: info.groupId }), 'tag ref'))
+    details.append(chips)
+    if (info.type === 'node') {
+      const actions = el('div', 'chips')
+      actions.append(button('Neighbours', () => ctl.neighbours(info.id)), button('2 hops', () => ctl.neighbours(info.id, { depth: 2 })))
+      // Reachability is for directed graphs; attack trees fold instead
+      if (!isTree && ctl.canReach(info.id, 'out')) actions.append(button('Reaches →', () => ctl.reach(info.id)))
+      if (!isTree && ctl.canReach(info.id, 'in')) actions.append(button('← Reached from', () => ctl.reach(info.id, { direction: 'in' })))
+      if (isTree && ctl.canCollapse(info.id)) {
+        actions.append(button(ctl.state().collapsed.includes(info.id) ? 'Expand' : 'Collapse', () => {
+          ctl.toggleCollapse(info.id)
+          renderDetails(ctl.selected)
+        }))
+      }
+      details.append(actions)
+    }
+    // What-if: take the element out of the scenario's picture
+    const action = ctl.whatIfAction(selected)
+    const inScenario = ctl.whatIfState(selected)
+    if (action || inScenario) {
+      const whatIf = el('div', 'chips')
+      if (action) {
+        whatIf.append(button(inScenario === 'removed' ? `Undo: ${action}` : action, () => {
+          ctl.toggleWhatIf(selected)
+          renderDetails(ctl.selected)
+        }, inScenario === 'removed' ? 'btn whatif-on' : 'btn'))
+      }
+      if (inScenario === 'dependent') whatIf.append(el('span', 'tag', 'Out: needs a removed element'))
+      details.append(whatIf)
+    }
+    if (info.type === 'edge') {
+      const ends = el('p', 'muted')
+      ends.append(
+        button(info.from, () => follow({ type: 'node', id: info.fromId }), 'ref'),
+        document.createTextNode(' → '),
+        button(info.to, () => follow({ type: 'node', id: info.toId }), 'ref')
+      )
+      details.append(ends)
+    }
+    if (info.description) details.append(linked('p', 'desc', info.description))
+    if (info.fields.length) {
+      const dl = el('dl')
+      for (const f of info.fields) {
+        dl.append(el('dt', null, f.label), linked('dd', null, f.value))
+      }
+      details.append(dl)
+    }
+    // Threat models: a Mitigate toggle per threat (what-if) [IV7.7]
+    const threats = ctl.threatsOf(selected)
+    const mitigate = (li, t) => {
+      li.classList.toggle('mitigated', t.mitigated)
+      li.append(button(t.mitigated ? 'Undo' : 'Mitigate', () => {
+        ctl.toggleMitigated(t.id)
+        renderDetails(ctl.selected)
+      }, 'btn small'))
+    }
+    for (const list of info.lists) {
+      details.append(el('h3', null, `${list.label} (${list.items.length})`))
+      const ul = el('ul')
+      const paired = list.label === 'Threats' && threats.length === list.items.length
+      list.items.forEach((item, i) => {
+        const li = linked('li', null, item)
+        if (paired) mitigate(li, threats[i])
+        ul.append(li)
+      })
+      details.append(ul)
+    }
+    if (threats.length && !info.lists.some((l) => l.label === 'Threats')) {
+      details.append(el('h3', null, `Threats (${threats.length})`))
+      const ul = el('ul')
+      for (const t of threats) {
+        const li = el('li', null, `${t.category} · ${t.id}${t.cvss !== null ? ` (CVSS ${t.cvss.toFixed(1)})` : ''}`)
+        mitigate(li, t)
+        ul.append(li)
+      }
+      details.append(ul)
+    }
+    // Cross-references: follow a connection or a member [IV6.4]
+    for (const [title, items] of [
+      ['Connects to', info.connections.to],
+      ['Connected from', info.connections.from],
+      ['Members', info.memberList]
+    ]) {
+      if (!items.length) continue
+      details.append(el('h3', null, `${title} (${items.length})`))
+      const ul = el('ul', 'refs')
+      for (const item of items) {
+        const li = el('li')
+        li.append(button(item.label, () => follow({ type: 'node', id: item.id }), 'ref'))
+        ul.append(li)
+      }
+      details.append(ul)
+    }
+    // Engagements: the same identifier or name in other pictures [IV7.11]
+    const elsewhere = alsoIn && info.type !== 'group' ? alsoIn({ type: info.type, id: info.id }) : []
+    if (elsewhere.length) {
+      details.append(el('h3', null, `Also in (${elsewhere.length})`))
+      const ul = el('ul', 'refs')
+      for (const item of elsewhere) {
+        const li = el('li')
+        const b = button(item.text, () => item.go(), 'ref')
+        if (item.title) b.title = item.title
+        li.append(b)
+        ul.append(li)
+      }
+      details.append(ul)
+    }
+    const facetText = Object.entries(info.facets).map(([k, v]) => `${k}: ${[].concat(v).join(', ')}`)
+    if (facetText.length) details.append(el('p', 'muted', facetText.join(' · ')))
+  }
+
+  function follow(target) {
+    ctl.select(target)
+    if (target.type === 'node') panTo(target.id)
+  }
+
+  // Report findings: a row naming an element selects it and brings the picture into view [IV7.12]
+  if (findings) {
+    const open = (event) => {
+      const row = event.target.closest('tr[data-ref-id]')
+      if (!row || !findings.contains(row)) return
+      if (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ') return
+      event.preventDefault()
+      follow({ type: row.getAttribute('data-ref-type') || 'node', id: row.getAttribute('data-ref-id') })
+      if (typeof viewport.scrollIntoView === 'function') viewport.scrollIntoView({ block: 'nearest' })
+    }
+    findings.addEventListener('click', open, { signal })
+    findings.addEventListener('keydown', open, { signal })
+  }
+
+  // Deep link to the selection and the what-if scenario (some browsers refuse on file://)
+  let lastHash = null
+  function writeHash() {
+    const selected = ctl.selected
+    const own = formatHash({ node: selected && selected.type === 'node' ? selected.id : null, whatIf: ctl.state().whatIf })
+    const hash = hashPrefix ? `#${hashPrefix}${own.slice(1)}`.replace(/&$/, '') : own || ' '
+    if (hash === lastHash) return
+    lastHash = hash
+    try {
+      history.replaceState(null, '', hash)
+    } catch {
+      // the link just isn't updated
+    }
+  }
+  ctl.on('select', (selected) => {
+    renderDetails(selected)
+    writeHash()
+  })
+  ctl.on('view', writeHash)
+  ctl.on('hover', (hovered, at) => {
+    const info = hovered && at ? ctl.describe(hovered) : null
+    tip.hidden = !info
+    if (!info) return
+    tip.replaceChildren(el('strong', null, info.title), el('span', null, [info.kind, info.severity].filter(Boolean).join(' · ')))
+    tip.style.left = `${at.clientX + 12}px`
+    tip.style.top = `${at.clientY + 12}px`
+  })
+  ctl.on('view', renderBar)
+  // Screen readers hear the node the arrow keys move to
+  const live = el('div', 'sr-only')
+  live.setAttribute('aria-live', 'polite')
+  viewport.append(live)
+  ctl.on('focus', (_ref, label) => {
+    live.textContent = label || ''
+  })
+
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Escape') ctl.clear()
+      if (e.key === '/' && document.activeElement !== search) {
+        e.preventDefault()
+        search.focus()
+      }
+    },
+    { signal }
+  )
+
+  // Open fitted to the viewport (large pictures would start off-screen)
+  const viewBox = (svg.getAttribute('viewBox') || '').split(/\s+/).map(Number)
+  if (viewBox.length === 4 && viewBox[2] > 0 && viewport.clientWidth > 0) {
+    const fit = Math.min(1, (viewport.clientWidth - 32) / viewBox[2], (viewport.clientHeight - 32) / viewBox[3])
+    if (fit > 0 && fit < 1) {
+      zoom.k = fit
+      applyZoom()
+    }
+  }
+
+  // Deep link on load: #whatif= sets the scenario, #node=<id> selects, #path=a,b,c highlights
+  const link = parseHash(location.hash)
+  if (link.whatIf) ctl.whatIf(link.whatIf)
+  if (link.path) ctl.showPath(link.path)
+  if (link.node) {
+    ctl.select({ type: 'node', id: link.node })
+    panTo(link.node)
+  }
+  renderBar(ctl.state())
+  ctl.follow = follow
+  ctl.unmount = () => {
+    lifetime.abort()
+    ctl.destroy()
+    bar.replaceChildren()
+    details.replaceChildren()
+    details.hidden = true
+    tip.hidden = true
+    live.remove()
+    stage.style.transform = ''
+  }
+  return ctl
+}
+
+
+const model = JSON.parse(document.getElementById('usv-model').textContent)
+mountPage({
+  stage: document.getElementById('stage'),
+  viewport: document.getElementById('view'),
+  bar: document.getElementById('bar'),
+  details: document.getElementById('details'),
+  tip: document.getElementById('tip'),
+  findings: document.getElementById('findings'),
+  model
+})
+</script>
+</body>
+</html>

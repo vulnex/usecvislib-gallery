@@ -1,2 +1,5 @@
 .DS_Store
 errors.json
+
+# Local instructions for the coding assistant: never published
+CLAUDE.md
