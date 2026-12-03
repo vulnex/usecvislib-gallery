@@ -1,37 +1,60 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-usv-picture-scheme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+JqOnHq4T4mhltV4Nbz2+yD64F6bS/DSuHOd7v4f4L0='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
-<meta name="generator" content="USecVisLib 0.7.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OtDYOSCB7yM2XDWbIFPxUWQSje8k+gniPkZtBc5rwiQ='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta name="generator" content="USecVisLib 0.7.2">
 <title>Ransomware Incident - INC-2026-0042</title>
 <style>
-:root { color-scheme: light; }
+:root {
+  color-scheme: light;
+  --page: #f8fafc; --text: #1f2937; --panel: #fff; --view: #fff; --line: #e2e8f0; --control: #cbd5e1;
+  --muted: #64748b; --soft: #f1f5f9; --metric: #eef2f7; --mode: #dbeafe; --mode-text: #1e3a8a;
+  --scenario: #fef2f2; --scenario-text: #7f1d1d; --scenario-metric: #fee2e2; --better: #dcfce7; --better-text: #14532d;
+  --row-hover: #eff6ff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-usv-scheme="light"]) {
+    color-scheme: dark;
+    --page: #020617; --text: #e2e8f0; --panel: #111827; --view: #0f172a; --line: #1f2937; --control: #334155;
+    --muted: #94a3b8; --soft: #1e293b; --metric: #1e293b; --mode: #1e3a8a; --mode-text: #dbeafe;
+    --scenario: #450a0a; --scenario-text: #fecaca; --scenario-metric: #7f1d1d; --better: #14532d; --better-text: #dcfce7;
+    --row-hover: #172554;
+  }
+}
+:root[data-usv-scheme="dark"] {
+  color-scheme: dark;
+  --page: #020617; --text: #e2e8f0; --panel: #111827; --view: #0f172a; --line: #1f2937; --control: #334155;
+  --muted: #94a3b8; --soft: #1e293b; --metric: #1e293b; --mode: #1e3a8a; --mode-text: #dbeafe;
+  --scenario: #450a0a; --scenario-text: #fecaca; --scenario-metric: #7f1d1d; --better: #14532d; --better-text: #dcfce7;
+  --row-hover: #172554;
+}
 * { box-sizing: border-box; }
-body { margin: 0; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2937; background: #f8fafc; }
+body { margin: 0; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); background: var(--page); }
 header { padding: 10px 16px; background: #0f172a; color: #f8fafc; }
 header h1 { margin: 0; font-size: 17px; }
 header p { margin: 2px 0 0; font-size: 12px; color: #94a3b8; }
-#bar { padding: 6px 16px; background: #fff; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+header .scheme { margin-left: auto; background: transparent; color: #cbd5e1; border-color: #475569; }
+#bar { padding: 6px 16px; background: var(--panel); border-bottom: 1px solid var(--line); font-size: 13px; }
 #bar .row, #bar .line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 3px 0; }
 [hidden] { display: none !important; }
-#bar .line-title { min-width: 80px; color: #64748b; }
-#bar .search { width: 220px; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 4px; }
-#bar .count { color: #64748b; }
-.btn, .chip, .close { border: 1px solid #cbd5e1; background: #fff; border-radius: 4px; padding: 2px 9px; cursor: pointer; font: inherit; }
+#bar .line-title { min-width: 80px; color: var(--muted); }
+#bar .search { width: 220px; padding: 4px 8px; border: 1px solid var(--control); border-radius: 4px; background: var(--panel); color: var(--text); }
+#bar .count { color: var(--muted); }
+.btn, .chip, .close { border: 1px solid var(--control); background: var(--panel); color: var(--text); border-radius: 4px; padding: 2px 9px; cursor: pointer; font: inherit; }
 .chip { border-radius: 999px; font-size: 12px; }
 .chip.on { background: #2563eb; border-color: #2563eb; color: #fff; }
-.mode-chip { padding: 2px 9px; border-radius: 999px; background: #dbeafe; color: #1e3a8a; }
-.metric { padding: 2px 8px; border-radius: 4px; background: #eef2f7; font-size: 12px; }
-#bar .scenario { padding: 3px 6px; border-radius: 4px; background: #fef2f2; color: #7f1d1d; }
-#bar .scenario .metric { background: #fee2e2; }
-#bar .scenario .metric.better { background: #dcfce7; color: #14532d; }
+.mode-chip { padding: 2px 9px; border-radius: 999px; background: var(--mode); color: var(--mode-text); }
+.metric { padding: 2px 8px; border-radius: 4px; background: var(--metric); font-size: 12px; }
+#bar .scenario { padding: 3px 6px; border-radius: 4px; background: var(--scenario); color: var(--scenario-text); }
+#bar .scenario .metric { background: var(--scenario-metric); }
+#bar .scenario .metric.better { background: var(--better); color: var(--better-text); }
 #details .btn.whatif-on { border-color: #f87171; color: #fca5a5; }
 #details .btn.small { margin-left: 6px; padding: 0 6px; font-size: 11px; }
 #details li.mitigated { text-decoration: line-through; color: #94a3b8; }
 main { display: flex; height: calc(100vh - 130px); min-height: 360px; }
-#view { position: relative; flex: 1; min-width: 0; overflow: hidden; background: #fff; cursor: grab; }
+#view { position: relative; flex: 1; min-width: 0; overflow: hidden; background: var(--view); cursor: grab; }
 #stage { transform-origin: 0 0; padding: 16px; }
 #stage svg { max-width: none; height: auto; display: block; }
 #details { width: 340px; overflow-y: auto; padding: 12px 16px; background: #0f172a; color: #e2e8f0; font-size: 13px; }
@@ -60,15 +83,15 @@ footer { padding: 4px 16px; font-size: 11px; color: #94a3b8; }
 header { display: flex; align-items: center; gap: 12px; }
 header .logo { max-height: 40px; max-width: 160px; }
 .classification { padding: 3px 16px; background: #b91c1c; color: #fff; font-weight: 700; text-align: center; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; }
-#findings { padding: 8px 16px 16px; background: #fff; border-top: 1px solid #e2e8f0; }
+#findings { padding: 8px 16px 16px; background: var(--panel); border-top: 1px solid var(--line); }
 #findings h2 { margin: 6px 0; font-size: 16px; }
 #findings h3 { margin: 14px 0 4px; font-size: 14px; }
-#findings .count, #findings .muted { color: #64748b; font-weight: normal; }
+#findings .count, #findings .muted { color: var(--muted); font-weight: normal; }
 #findings table { width: 100%; border-collapse: collapse; font-size: 13px; }
-#findings th, #findings td { padding: 4px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
-#findings th { background: #f1f5f9; }
+#findings th, #findings td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+#findings th { background: var(--soft); }
 #findings tr[data-ref-id] { cursor: pointer; }
-#findings tr[data-ref-id]:hover, #findings tr[data-ref-id]:focus { background: #eff6ff; outline: none; }
+#findings tr[data-ref-id]:hover, #findings tr[data-ref-id]:focus { background: var(--row-hover); outline: none; }
 @media print {
   #bar, #details, #tip { display: none !important; }
   main { height: auto; }
@@ -219,14 +242,18 @@ header .logo { max-height: 40px; max-width: 160px; }
 </style>
 </head>
 <body>
-<header><div><h1>Ransomware Incident - INC-2026-0042</h1><p>IncidentTimeline</p></div></header>
+<header><div><h1>Ransomware Incident - INC-2026-0042</h1><p>IncidentTimeline</p></div><button type="button" id="scheme" class="btn scheme" hidden></button></header>
 <div id="bar"></div>
 <main><div id="view"><div id="stage"><svg xmlns="http://www.w3.org/2000/svg" width="860.68" height="431.09" viewBox="-331.72 -35.18 860.68 431.09" preserveAspectRatio="xMidYMid meet" class="usv-svg usv-timeline" data-usv-engine="svg" data-usv-module="timeline" data-usv-theme="sv_default"><style type="text/css">
 .usv-timeline text { font-family: Helvetica Neue, Helvetica, Arial, sans-serif; }
 .usv-timeline .usv-event:hover circle { stroke-width: 2.2; }
 </style><rect x="-331.72" y="-35.18" width="860.68" height="431.09" rx="0" fill="#f8fafc" stroke="none" stroke-width="0" /><g class="usv-group usv-phase" data-group-id="Detection" data-kind="phase" data-label="Detection"><rect x="-291.72" y="14.54" width="704.52" height="101.07" fill="#e74c3c" fill-opacity="0.14" /></g><g class="usv-group usv-phase" data-group-id="Containment" data-kind="phase" data-label="Containment"><rect x="-291.72" y="115.61" width="704.52" height="39.7" fill="#e0a53f" fill-opacity="0.14" /></g><g class="usv-group usv-phase" data-group-id="Eradication" data-kind="phase" data-label="Eradication"><rect x="-291.72" y="155.31" width="704.52" height="64.79" fill="#3498db" fill-opacity="0.14" /></g><g class="usv-group usv-phase" data-group-id="Recovery" data-kind="phase" data-label="Recovery"><rect x="-291.72" y="220.1" width="704.52" height="121.36" fill="#27ae60" fill-opacity="0.14" /></g><path d="M 0 8 L 0 355.91" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" /><g class="usv-node usv-event usv-sev--high" data-kind="event" data-label="Phishing email opened" data-lane="User Workstation" data-node-id="EVT-001" data-severity="high" data-technique="T1566.001" data-timestamp="2026-01-15T08:32:00+00:00"><circle cx="0" cy="15.58" r="6.5" fill="#e74c3c" stroke="#334155" stroke-width="0.8" /><text x="40" y="19.67" text-anchor="start" font-size="11.7" fill="#1e293b">Phishing email opened [T1566.001]</text><text x="-12" y="19.67" text-anchor="end" font-size="9.95" fill="#64748b">08:32</text></g><g class="usv-node usv-event usv-sev--high" data-kind="event" data-label="Malicious macro executed" data-lane="User Workstation" data-node-id="EVT-002" data-severity="high" data-technique="T1059.001" data-timestamp="2026-01-15T08:40:00+00:00"><circle cx="0" cy="37.81" r="6.5" fill="#e74c3c" stroke="#334155" stroke-width="0.8" /><text x="-40" y="41.9" text-anchor="end" font-size="11.7" fill="#1e293b">Malicious macro executed [T1059.001]</text><text x="12" y="41.9" text-anchor="start" font-size="9.95" fill="#64748b">08:40</text></g><g class="usv-node usv-event usv-sev--critical" data-kind="event" data-label="C2 beacon established" data-lane="Network" data-node-id="EVT-003" data-severity="critical" data-technique="T1071.001" data-timestamp="2026-01-15T09:05:00+00:00"><circle cx="0" cy="60.04" r="6.5" fill="#c0392b" stroke="#334155" stroke-width="0.8" /><text x="40" y="64.13" text-anchor="start" font-size="11.7" fill="#1e293b">C2 beacon established [T1071.001]</text><text x="-12" y="64.13" text-anchor="end" font-size="9.95" fill="#64748b">09:05</text></g><g class="usv-node usv-event usv-sev--critical" data-kind="event" data-label="Credential dumping (LSASS)" data-lane="Domain Controller" data-node-id="EVT-004" data-severity="critical" data-technique="T1003.001" data-timestamp="2026-01-15T09:50:00+00:00"><circle cx="0" cy="82.27" r="6.5" fill="#c0392b" stroke="#334155" stroke-width="0.8" /><text x="-40" y="86.36" text-anchor="end" font-size="11.7" fill="#1e293b">Credential dumping (LSASS) [T1003.001]</text><text x="12" y="86.36" text-anchor="start" font-size="9.95" fill="#64748b">09:50</text></g><g class="usv-node usv-event usv-sev--high" data-kind="event" data-label="SIEM alert: mass file rename" data-lane="SOC" data-node-id="EVT-005" data-severity="high" data-timestamp="2026-01-15T10:10:00+00:00"><circle cx="0" cy="104.5" r="6.5" fill="#e74c3c" stroke="#334155" stroke-width="0.8" /><text x="40" y="108.59" text-anchor="start" font-size="11.7" fill="#1e293b">SIEM alert: mass file rename</text><text x="-12" y="108.59" text-anchor="end" font-size="9.95" fill="#64748b">10:10</text></g><g class="usv-node usv-event usv-sev--medium" data-kind="event" data-label="Host isolated from network" data-lane="SOC" data-node-id="EVT-006" data-severity="medium" data-technique="T1531" data-timestamp="2026-01-15T10:20:00+00:00"><circle cx="0" cy="126.73" r="6.5" fill="#e0a53f" stroke="#334155" stroke-width="0.8" /><text x="-40" y="130.82" text-anchor="end" font-size="11.7" fill="#1e293b">Host isolated from network [T1531]</text><text x="12" y="130.82" text-anchor="start" font-size="9.95" fill="#64748b">10:20</text></g><g class="usv-node usv-event usv-sev--critical" data-kind="event" data-label="Ransomware encryption on file server" data-lane="File Server" data-node-id="EVT-007" data-severity="critical" data-technique="T1486" data-timestamp="2026-01-15T11:30:00+00:00"><circle cx="0" cy="148.96" r="6.5" fill="#c0392b" stroke="#334155" stroke-width="0.8" /><text x="40" y="153.05" text-anchor="start" font-size="11.7" fill="#1e293b">Ransomware encryption on file server [T1486]</text><text x="-12" y="153.05" text-anchor="end" font-size="9.95" fill="#64748b">11:30</text></g><g class="usv-node usv-event usv-sev--medium" data-kind="event" data-label="Malware artifacts removed" data-lane="SOC" data-node-id="EVT-008" data-severity="medium" data-timestamp="2026-01-15T13:15:00+00:00"><circle cx="0" cy="171.19" r="6.5" fill="#e0a53f" stroke="#334155" stroke-width="0.8" /><text x="-40" y="175.28" text-anchor="end" font-size="11.7" fill="#1e293b">Malware artifacts removed</text><text x="12" y="175.28" text-anchor="start" font-size="9.95" fill="#64748b">13:15</text></g><g class="usv-node usv-event usv-sev--low" data-kind="event" data-label="Restore from backup" data-lane="File Server" data-node-id="EVT-009" data-severity="low" data-timestamp="2026-01-15T16:00:00+00:00"><circle cx="0" cy="248.05" r="6.5" fill="#27ae60" stroke="#334155" stroke-width="0.8" /><text x="40" y="252.15" text-anchor="start" font-size="11.7" fill="#1e293b">Restore from backup</text><text x="-12" y="252.15" text-anchor="end" font-size="9.95" fill="#64748b">16:00</text></g><g class="usv-node usv-event usv-sev--info" data-kind="event" data-label="Services restored, monitoring" data-lane="SOC" data-node-id="EVT-010" data-severity="info" data-timestamp="2026-01-15T18:45:00+00:00"><circle cx="0" cy="333.68" r="6.5" fill="#3498db" stroke="#334155" stroke-width="0.8" /><text x="-40" y="337.77" text-anchor="end" font-size="11.7" fill="#1e293b">Services restored, monitoring</text><text x="12" y="337.77" text-anchor="start" font-size="9.95" fill="#64748b">18:45</text></g><g class="usv-legend usv-sev--critical" data-value="critical"><circle cx="436.8" cy="12" r="5" fill="#c0392b" stroke="#334155" stroke-width="0.6" /></g><text x="446.8" y="15.87" text-anchor="start" font-size="11.05" fill="#1e293b">Critical</text><g class="usv-legend usv-sev--high" data-value="high"><circle cx="436.8" cy="28.57" r="5" fill="#e74c3c" stroke="#334155" stroke-width="0.6" /></g><text x="446.8" y="32.44" text-anchor="start" font-size="11.05" fill="#1e293b">High</text><g class="usv-legend usv-sev--medium" data-value="medium"><circle cx="436.8" cy="45.15" r="5" fill="#e0a53f" stroke="#334155" stroke-width="0.6" /></g><text x="446.8" y="49.02" text-anchor="start" font-size="11.05" fill="#1e293b">Medium</text><g class="usv-legend usv-sev--low" data-value="low"><circle cx="436.8" cy="61.72" r="5" fill="#27ae60" stroke="#334155" stroke-width="0.6" /></g><text x="446.8" y="65.59" text-anchor="start" font-size="11.05" fill="#1e293b">Low</text><g class="usv-legend usv-sev--info" data-value="info"><circle cx="436.8" cy="78.3" r="5" fill="#3498db" stroke="#334155" stroke-width="0.6" /></g><text x="446.8" y="82.17" text-anchor="start" font-size="11.05" fill="#1e293b">Info</text><text x="-311.72" y="-13.18" text-anchor="start" font-size="15" font-weight="600" fill="#1e293b" opacity="0.65" letter-spacing="0.4">Ransomware Incident - INC-2026-0042</text><text x="330.13" y="27.8" text-anchor="start" font-size="11.05" fill="#e74c3c">Detection</text><text x="330.13" y="128.87" text-anchor="start" font-size="11.05" fill="#e0a53f">Containment</text><text x="330.13" y="168.57" text-anchor="start" font-size="11.05" fill="#3498db">Eradication</text><text x="330.13" y="233.36" text-anchor="start" font-size="11.05" fill="#27ae60">Recovery</text></svg></div></div><aside id="details" hidden></aside></main>
 <div id="tip" hidden></div>
-<footer>Interactive export by USecVisLib 0.7.0 (VULNEX). Works offline; nothing is loaded from the network.</footer>
+<footer>Interactive export by USecVisLib 0.7.2 (VULNEX). Works offline; nothing is loaded from the network.</footer>
+<template id="usv-other-scheme"><svg xmlns="http://www.w3.org/2000/svg" width="860.68" height="431.09" viewBox="-331.72 -35.18 860.68 431.09" preserveAspectRatio="xMidYMid meet" class="usv-svg usv-timeline" data-usv-engine="svg" data-usv-module="timeline" data-usv-theme="sv_dark"><style type="text/css">
+.usv-timeline text { font-family: Helvetica Neue, Helvetica, Arial, sans-serif; }
+.usv-timeline .usv-event:hover circle { stroke-width: 2.2; }
+</style><rect x="-331.72" y="-35.18" width="860.68" height="431.09" rx="0" fill="#0f172a" stroke="none" stroke-width="0" /><g class="usv-group usv-phase" data-group-id="Detection" data-kind="phase" data-label="Detection"><rect x="-291.72" y="14.54" width="704.52" height="101.07" fill="#e74c3c" fill-opacity="0.18" /></g><g class="usv-group usv-phase" data-group-id="Containment" data-kind="phase" data-label="Containment"><rect x="-291.72" y="115.61" width="704.52" height="39.7" fill="#e0a53f" fill-opacity="0.18" /></g><g class="usv-group usv-phase" data-group-id="Eradication" data-kind="phase" data-label="Eradication"><rect x="-291.72" y="155.31" width="704.52" height="64.79" fill="#3498db" fill-opacity="0.18" /></g><g class="usv-group usv-phase" data-group-id="Recovery" data-kind="phase" data-label="Recovery"><rect x="-291.72" y="220.1" width="704.52" height="121.36" fill="#27ae60" fill-opacity="0.18" /></g><path d="M 0 8 L 0 355.91" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" /><g class="usv-node usv-event usv-sev--high" data-kind="event" data-label="Phishing email opened" data-lane="User Workstation" data-node-id="EVT-001" data-severity="high" data-technique="T1566.001" data-timestamp="2026-01-15T08:32:00+00:00"><circle cx="0" cy="15.58" r="6.5" fill="#e74c3c" stroke="#94a3b8" stroke-width="0.8" /><text x="40" y="19.67" text-anchor="start" font-size="11.7" fill="#e2e8f0">Phishing email opened [T1566.001]</text><text x="-12" y="19.67" text-anchor="end" font-size="9.95" fill="#94a3b8">08:32</text></g><g class="usv-node usv-event usv-sev--high" data-kind="event" data-label="Malicious macro executed" data-lane="User Workstation" data-node-id="EVT-002" data-severity="high" data-technique="T1059.001" data-timestamp="2026-01-15T08:40:00+00:00"><circle cx="0" cy="37.81" r="6.5" fill="#e74c3c" stroke="#94a3b8" stroke-width="0.8" /><text x="-40" y="41.9" text-anchor="end" font-size="11.7" fill="#e2e8f0">Malicious macro executed [T1059.001]</text><text x="12" y="41.9" text-anchor="start" font-size="9.95" fill="#94a3b8">08:40</text></g><g class="usv-node usv-event usv-sev--critical" data-kind="event" data-label="C2 beacon established" data-lane="Network" data-node-id="EVT-003" data-severity="critical" data-technique="T1071.001" data-timestamp="2026-01-15T09:05:00+00:00"><circle cx="0" cy="60.04" r="6.5" fill="#c0392b" stroke="#94a3b8" stroke-width="0.8" /><text x="40" y="64.13" text-anchor="start" font-size="11.7" fill="#e2e8f0">C2 beacon established [T1071.001]</text><text x="-12" y="64.13" text-anchor="end" font-size="9.95" fill="#94a3b8">09:05</text></g><g class="usv-node usv-event usv-sev--critical" data-kind="event" data-label="Credential dumping (LSASS)" data-lane="Domain Controller" data-node-id="EVT-004" data-severity="critical" data-technique="T1003.001" data-timestamp="2026-01-15T09:50:00+00:00"><circle cx="0" cy="82.27" r="6.5" fill="#c0392b" stroke="#94a3b8" stroke-width="0.8" /><text x="-40" y="86.36" text-anchor="end" font-size="11.7" fill="#e2e8f0">Credential dumping (LSASS) [T1003.001]</text><text x="12" y="86.36" text-anchor="start" font-size="9.95" fill="#94a3b8">09:50</text></g><g class="usv-node usv-event usv-sev--high" data-kind="event" data-label="SIEM alert: mass file rename" data-lane="SOC" data-node-id="EVT-005" data-severity="high" data-timestamp="2026-01-15T10:10:00+00:00"><circle cx="0" cy="104.5" r="6.5" fill="#e74c3c" stroke="#94a3b8" stroke-width="0.8" /><text x="40" y="108.59" text-anchor="start" font-size="11.7" fill="#e2e8f0">SIEM alert: mass file rename</text><text x="-12" y="108.59" text-anchor="end" font-size="9.95" fill="#94a3b8">10:10</text></g><g class="usv-node usv-event usv-sev--medium" data-kind="event" data-label="Host isolated from network" data-lane="SOC" data-node-id="EVT-006" data-severity="medium" data-technique="T1531" data-timestamp="2026-01-15T10:20:00+00:00"><circle cx="0" cy="126.73" r="6.5" fill="#e0a53f" stroke="#94a3b8" stroke-width="0.8" /><text x="-40" y="130.82" text-anchor="end" font-size="11.7" fill="#e2e8f0">Host isolated from network [T1531]</text><text x="12" y="130.82" text-anchor="start" font-size="9.95" fill="#94a3b8">10:20</text></g><g class="usv-node usv-event usv-sev--critical" data-kind="event" data-label="Ransomware encryption on file server" data-lane="File Server" data-node-id="EVT-007" data-severity="critical" data-technique="T1486" data-timestamp="2026-01-15T11:30:00+00:00"><circle cx="0" cy="148.96" r="6.5" fill="#c0392b" stroke="#94a3b8" stroke-width="0.8" /><text x="40" y="153.05" text-anchor="start" font-size="11.7" fill="#e2e8f0">Ransomware encryption on file server [T1486]</text><text x="-12" y="153.05" text-anchor="end" font-size="9.95" fill="#94a3b8">11:30</text></g><g class="usv-node usv-event usv-sev--medium" data-kind="event" data-label="Malware artifacts removed" data-lane="SOC" data-node-id="EVT-008" data-severity="medium" data-timestamp="2026-01-15T13:15:00+00:00"><circle cx="0" cy="171.19" r="6.5" fill="#e0a53f" stroke="#94a3b8" stroke-width="0.8" /><text x="-40" y="175.28" text-anchor="end" font-size="11.7" fill="#e2e8f0">Malware artifacts removed</text><text x="12" y="175.28" text-anchor="start" font-size="9.95" fill="#94a3b8">13:15</text></g><g class="usv-node usv-event usv-sev--low" data-kind="event" data-label="Restore from backup" data-lane="File Server" data-node-id="EVT-009" data-severity="low" data-timestamp="2026-01-15T16:00:00+00:00"><circle cx="0" cy="248.05" r="6.5" fill="#27ae60" stroke="#94a3b8" stroke-width="0.8" /><text x="40" y="252.15" text-anchor="start" font-size="11.7" fill="#e2e8f0">Restore from backup</text><text x="-12" y="252.15" text-anchor="end" font-size="9.95" fill="#94a3b8">16:00</text></g><g class="usv-node usv-event usv-sev--info" data-kind="event" data-label="Services restored, monitoring" data-lane="SOC" data-node-id="EVT-010" data-severity="info" data-timestamp="2026-01-15T18:45:00+00:00"><circle cx="0" cy="333.68" r="6.5" fill="#3498db" stroke="#94a3b8" stroke-width="0.8" /><text x="-40" y="337.77" text-anchor="end" font-size="11.7" fill="#e2e8f0">Services restored, monitoring</text><text x="12" y="337.77" text-anchor="start" font-size="9.95" fill="#94a3b8">18:45</text></g><g class="usv-legend usv-sev--critical" data-value="critical"><circle cx="436.8" cy="12" r="5" fill="#c0392b" stroke="#94a3b8" stroke-width="0.6" /></g><text x="446.8" y="15.87" text-anchor="start" font-size="11.05" fill="#e2e8f0">Critical</text><g class="usv-legend usv-sev--high" data-value="high"><circle cx="436.8" cy="28.57" r="5" fill="#e74c3c" stroke="#94a3b8" stroke-width="0.6" /></g><text x="446.8" y="32.44" text-anchor="start" font-size="11.05" fill="#e2e8f0">High</text><g class="usv-legend usv-sev--medium" data-value="medium"><circle cx="436.8" cy="45.15" r="5" fill="#e0a53f" stroke="#94a3b8" stroke-width="0.6" /></g><text x="446.8" y="49.02" text-anchor="start" font-size="11.05" fill="#e2e8f0">Medium</text><g class="usv-legend usv-sev--low" data-value="low"><circle cx="436.8" cy="61.72" r="5" fill="#27ae60" stroke="#94a3b8" stroke-width="0.6" /></g><text x="446.8" y="65.59" text-anchor="start" font-size="11.05" fill="#e2e8f0">Low</text><g class="usv-legend usv-sev--info" data-value="info"><circle cx="436.8" cy="78.3" r="5" fill="#3498db" stroke="#94a3b8" stroke-width="0.6" /></g><text x="446.8" y="82.17" text-anchor="start" font-size="11.05" fill="#e2e8f0">Info</text><text x="-311.72" y="-13.18" text-anchor="start" font-size="15" font-weight="600" fill="#e2e8f0" opacity="0.65" letter-spacing="0.4">Ransomware Incident - INC-2026-0042</text><text x="330.13" y="27.8" text-anchor="start" font-size="11.05" fill="#e74c3c">Detection</text><text x="330.13" y="128.87" text-anchor="start" font-size="11.05" fill="#e0a53f">Containment</text><text x="330.13" y="168.57" text-anchor="start" font-size="11.05" fill="#3498db">Eradication</text><text x="330.13" y="233.36" text-anchor="start" font-size="11.05" fill="#27ae60">Recovery</text></svg></template>
 <script type="application/json" id="usv-model">{"version":1,"module":"timeline","title":"Ransomware Incident - INC-2026-0042","nodes":{"EVT-001":{"label":"Phishing email opened","kind":"event","severity":"high","group":"Detection","facets":{"lane":"User Workstation"},"fields":[{"label":"Time","value":"2026-01-15T08:32:00+00:00"},{"label":"Lane","value":"User Workstation"},{"label":"Duration","value":"2m"},{"label":"Technique","value":"T1566.001"}]},"EVT-002":{"label":"Malicious macro executed","kind":"event","severity":"high","group":"Detection","facets":{"lane":"User Workstation"},"fields":[{"label":"Time","value":"2026-01-15T08:40:00+00:00"},{"label":"Lane","value":"User Workstation"},{"label":"Technique","value":"T1059.001"}]},"EVT-003":{"label":"C2 beacon established","kind":"event","severity":"critical","group":"Detection","facets":{"lane":"Network"},"fields":[{"label":"Time","value":"2026-01-15T09:05:00+00:00"},{"label":"Lane","value":"Network"},{"label":"Duration","value":"30m"},{"label":"Technique","value":"T1071.001"}]},"EVT-004":{"label":"Credential dumping (LSASS)","kind":"event","severity":"critical","group":"Detection","facets":{"lane":"Domain Controller"},"fields":[{"label":"Time","value":"2026-01-15T09:50:00+00:00"},{"label":"Lane","value":"Domain Controller"},{"label":"Technique","value":"T1003.001"}]},"EVT-005":{"label":"SIEM alert: mass file rename","kind":"event","severity":"high","group":"Detection","facets":{"lane":"SOC"},"fields":[{"label":"Time","value":"2026-01-15T10:10:00+00:00"},{"label":"Lane","value":"SOC"},{"label":"Source","value":"SIEM"}]},"EVT-006":{"label":"Host isolated from network","kind":"event","severity":"medium","group":"Containment","facets":{"lane":"SOC"},"fields":[{"label":"Time","value":"2026-01-15T10:20:00+00:00"},{"label":"Lane","value":"SOC"},{"label":"Technique","value":"T1531"}]},"EVT-007":{"label":"Ransomware encryption on file server","kind":"event","severity":"critical","group":"Containment","facets":{"lane":"File Server"},"fields":[{"label":"Time","value":"2026-01-15T11:30:00+00:00"},{"label":"Lane","value":"File Server"},{"label":"Duration","value":"45m"},{"label":"Technique","value":"T1486"}]},"EVT-008":{"label":"Malware artifacts removed","kind":"event","severity":"medium","group":"Eradication","facets":{"lane":"SOC"},"fields":[{"label":"Time","value":"2026-01-15T13:15:00+00:00"},{"label":"Lane","value":"SOC"}]},"EVT-009":{"label":"Restore from backup","kind":"event","severity":"low","group":"Recovery","facets":{"lane":"File Server"},"fields":[{"label":"Time","value":"2026-01-15T16:00:00+00:00"},{"label":"Lane","value":"File Server"},{"label":"Duration","value":"2h"}]},"EVT-010":{"label":"Services restored, monitoring","kind":"event","severity":"info","group":"Recovery","facets":{"lane":"SOC"},"fields":[{"label":"Time","value":"2026-01-15T18:45:00+00:00"},{"label":"Lane","value":"SOC"}]}},"edges":[],"groups":{"Detection":{"label":"Detection","kind":"phase","members":["EVT-001","EVT-002","EVT-003","EVT-004","EVT-005"],"fields":[{"label":"Start","value":"2026-01-15T08:30:00+00:00"},{"label":"End","value":"2026-01-15T10:15:00+00:00"}]},"Containment":{"label":"Containment","kind":"phase","members":["EVT-006","EVT-007"],"fields":[{"label":"Start","value":"2026-01-15T10:15:00+00:00"},{"label":"End","value":"2026-01-15T12:00:00+00:00"}]},"Eradication":{"label":"Eradication","kind":"phase","members":["EVT-008"],"fields":[{"label":"Start","value":"2026-01-15T12:00:00+00:00"},{"label":"End","value":"2026-01-15T15:00:00+00:00"}]},"Recovery":{"label":"Recovery","kind":"phase","members":["EVT-009","EVT-010"],"fields":[{"label":"Start","value":"2026-01-15T15:00:00+00:00"},{"label":"End","value":"2026-01-15T19:00:00+00:00"}]}},"facets":{"kind":["event"],"severity":["critical","high","medium","low","info"],"group":["Detection","Containment","Eradication","Recovery"],"lane":["User Workstation","Network","Domain Controller","SOC","File Server"]},"views":{"metrics":{"time_to_detect_min":103.0,"time_to_contain_min":208.0,"time_to_resolve_min":388.0}}}</script>
 <script type="module">
 /*
@@ -276,14 +303,44 @@ const OVERLAY_TITLES = {
   cycles: 'Cycles',
   chains: 'Cross-layer chains',
   state: 'States',
-  band: 'Entropy bands'
+  band: 'Entropy bands',
+  loops: 'Loops',
+  sinks: 'Sinks',
+  sources: 'Inputs',
+  unreachable: 'Unreachable',
+  complexity: 'Complexity',
+  exposure: 'Exposure'
 }
-const NOT_OVERLAYS = new Set(['attack_paths', 'metrics', 'implied', 'entries', 'requires', 'threats', 'facet_labels', 'worst_state'])
+const NOT_OVERLAYS = new Set([
+  'attack_paths',
+  'paths',
+  'path_search',
+  'paths_kind',
+  'metrics',
+  'implied',
+  'entries',
+  'requires',
+  'threats',
+  'facet_labels',
+  'worst_state'
+])
 
 // What-if actions per module: on node kinds, and on any edge
 const WHAT_IF_ACTIONS = {
   attackgraph: { node: { vulnerability: 'Mark patched', exploit: 'Mark patched' }, edge: 'Block' },
-  privilegegradient: { edge: 'Remove influence' }
+  privilegegradient: { edge: 'Remove influence' },
+  // Control flow: a block that never runs (a check that always fails), a branch never taken
+  controlflow: { node: { normal: 'Remove block', exit: 'Remove block', function: 'Remove function' }, edge: 'Block edge' }
+}
+
+/**
+ * The precomputed source / target path pairs of a model: attack graphs'
+ * views.attack_paths, or the generic views.paths (control flow).
+ */
+export function pathPairs(views) {
+  if (!views) return []
+  if (Array.isArray(views.attack_paths)) return views.attack_paths
+  return Array.isArray(views.paths) ? views.paths : []
 }
 
 /** A reference to a drawn element: {type: 'node' | 'edge' | 'group', id}. */
@@ -596,7 +653,7 @@ export function attach(svg, model, options = {}) {
    */
   function summarize() {
     const views = (usable && usable.views) || {}
-    const pairs = (Array.isArray(views.attack_paths) ? views.attack_paths : [])
+    const pairs = pathPairs(views)
       .filter((p) => p && nodes.has(p.source) && nodes.has(p.target))
       .map((p) => [p.source, p.target])
     const entries = [...new Set([...pairs.map(([source]) => source), ...(Array.isArray(views.entries) ? views.entries : [])])].filter((id) => nodes.has(id))
@@ -1625,6 +1682,36 @@ function duration(minutes) {
 }
 
 /**
+ * Light/dark: the page follows the viewer's colour-scheme preference until
+ * the toggle is used, then keeps that choice. Sets data-usv-scheme on <html>
+ * (the page CSS reads it) and calls onChange('light' | 'dark') at once and
+ * on every change; onChange repaints the picture.
+ */
+export function mountSchemes(toggle, onChange) {
+  const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null
+  let chosen = null
+  const current = () => chosen || (media && media.matches ? 'dark' : 'light')
+  const apply = () => {
+    const scheme = current()
+    document.documentElement.setAttribute('data-usv-scheme', scheme)
+    if (toggle) {
+      toggle.textContent = scheme === 'dark' ? 'Light' : 'Dark'
+      toggle.title = `Show the ${scheme === 'dark' ? 'light' : 'dark'} colour scheme`
+    }
+    onChange(scheme)
+  }
+  if (toggle) {
+    toggle.hidden = false
+    toggle.addEventListener('click', () => {
+      chosen = current() === 'dark' ? 'light' : 'dark'
+      apply()
+    })
+  }
+  if (media && media.addEventListener) media.addEventListener('change', () => chosen || apply())
+  apply()
+}
+
+/**
  * Mount the page UI.
  *
  * @param {object} parts - {stage, viewport, bar, details, tip, model}
@@ -1844,19 +1931,21 @@ export function mountPage({ stage, viewport, bar, details, tip, model, findings 
   viewBtn.hidden = !overlayRows.childElementCount
   if (overlayRows.childElementCount) bar.append(overlayRows)
 
-  // Attack paths: the source / target pairs precomputed in the model (no server here)
-  const pairs = (model && model.views && model.views.attack_paths) || []
+  // Paths: the source / target pairs precomputed in the model (no server here)
+  const pairs = pathPairs(model && model.views)
+  const attackPaths = !!(model && model.views && model.views.attack_paths)
   let paths = []
   let pathIndex = 0
   const pathLine = el('div', 'line')
   const pathInfo = el('span', 'count')
   const select = el('select', 'pairs')
   if (pairs.length) {
-    select.setAttribute('aria-label', 'Attack path')
-    select.append(new Option('Attack paths…', ''))
+    select.setAttribute('aria-label', attackPaths ? 'Attack path' : 'Path')
+    select.append(new Option(attackPaths ? 'Attack paths…' : 'Paths…', ''))
     pairs.forEach((pair, i) => {
       const name = (id) => (model.nodes[id] || {}).label || id
-      select.append(new Option(`${name(pair.source)} → ${name(pair.target)}`, String(i)))
+      const note = pair.label ? ` (${pair.label})` : ''
+      select.append(new Option(`${name(pair.source)} → ${name(pair.target)}${note}`, String(i)))
     })
     select.addEventListener('change', () => {
       paths = pathsFor(select.value)
@@ -1898,7 +1987,8 @@ export function mountPage({ stage, viewport, bar, details, tip, model, findings 
     const s = whatIf.summary
     const metric = (text, better) => scenarioLine.append(el('span', better ? 'metric better' : 'metric', text))
     if (s && s.pairs.total) {
-      metric(`Attack paths ${s.paths.before} → ${s.paths.after}`, s.paths.after < s.paths.before)
+      const pathWord = model && model.views && model.views.attack_paths ? 'Attack paths' : 'Paths'
+      metric(`${pathWord} ${s.paths.before} → ${s.paths.after}`, s.paths.after < s.paths.before)
       metric(`Targets reachable ${s.pairs.before} → ${s.pairs.after} of ${s.pairs.total}`, s.pairs.after < s.pairs.before)
     }
     if (s && s.entries.length) metric(`Reachable from entry points ${s.reachable.before} → ${s.reachable.after}`, s.reachable.after < s.reachable.before)
@@ -2204,14 +2294,28 @@ export function mountPage({ stage, viewport, bar, details, tip, model, findings 
 
 
 const model = JSON.parse(document.getElementById('usv-model').textContent)
-mountPage({
-  stage: document.getElementById('stage'),
-  viewport: document.getElementById('view'),
-  bar: document.getElementById('bar'),
-  details: document.getElementById('details'),
-  tip: document.getElementById('tip'),
-  findings: document.getElementById('findings'),
-  model
+const stage = document.getElementById('stage')
+const own = document.documentElement.getAttribute('data-usv-picture-scheme')
+const pictures = { [own]: stage.querySelector('svg').cloneNode(true) }
+const other = document.getElementById('usv-other-scheme')
+if (other) pictures[own === 'dark' ? 'light' : 'dark'] = other.content.querySelector('svg')
+let ctl = null
+let shown = own
+mountSchemes(document.getElementById('scheme'), (scheme) => {
+  const want = pictures[scheme] ? scheme : own
+  if (ctl && want === shown) return
+  if (ctl) ctl.unmount()
+  if (want !== shown) stage.replaceChildren(pictures[want].cloneNode(true))
+  shown = want
+  ctl = mountPage({
+    stage,
+    viewport: document.getElementById('view'),
+    bar: document.getElementById('bar'),
+    details: document.getElementById('details'),
+    tip: document.getElementById('tip'),
+    findings: document.getElementById('findings'),
+    model
+  })
 })
 </script>
 </body>

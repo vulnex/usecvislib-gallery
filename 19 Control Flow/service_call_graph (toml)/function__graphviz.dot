@@ -1,0 +1,31 @@
+digraph "configd: request handling" {
+	graph [bb="0,0,195,118",
+		bgcolor="#f8fafc",
+		fontcolor="#1e293b",
+		fontname=Helvetica,
+		fontsize=14,
+		label="configd: request handling
+main @ 0x401000",
+		labelloc=t,
+		lheight=0.42,
+		lp="97.5,99",
+		lwidth=2.49,
+		nodesep=0.35,
+		pad=0.35,
+		rankdir=TB,
+		ranksep=0.45
+	];
+	node [label="\N"];
+	main__m0	[color="#0f766e",
+		fillcolor="#ffffff",
+		fontcolor="#0f172a",
+		fontname=Helvetica,
+		fontsize=10,
+		height=1.1111,
+		label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2"><TR><TD ALIGN="LEFT"><B>0x401000  <FONT POINT-SIZE="8">m0</FONT></B></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8" COLOR="#475569">calls load_config, listen_loop</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Courier" POINT-SIZE="9" COLOR="#334155">call load_config<BR ALIGN="LEFT"/>call listen_loop<BR ALIGN="LEFT"/>xor eax, eax<BR ALIGN="LEFT"/>ret<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>,
+		penwidth=2,
+		pos="97.5,40",
+		shape=box,
+		style="rounded,filled",
+		width=1.9167];
+}

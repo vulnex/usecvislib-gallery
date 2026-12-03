@@ -1,0 +1,107 @@
+digraph "check_login (build 2)" {
+	graph [bb="0,0,242,265",
+		bgcolor="#f8fafc",
+		fontcolor="#1e293b",
+		fontname=Helvetica,
+		fontsize=14,
+		label="check_login (build 2)
+call graph",
+		labelloc=t,
+		lheight=0.42,
+		lp="121,246",
+		lwidth=2.01,
+		nodesep=0.35,
+		pad=0.35,
+		rankdir=LR,
+		ranksep=0.45
+	];
+	node [label="\N"];
+	subgraph cluster_1 {
+		graph [bb="135.5,87,217.5,219",
+			color="#cbd5e1",
+			fontcolor="#475569",
+			fontsize=10,
+			label="libauthdb.so",
+			lheight=0.15,
+			lp="176.5,209.5",
+			lwidth=0.85,
+			style=rounded
+		];
+		find_user	[color="#94a3b8",
+			fillcolor="#ffffff",
+			fontcolor="#475569",
+			fontname=Helvetica,
+			fontsize=9,
+			height=0.5,
+			label=find_user,
+			pos="176.5,174",
+			shape=box,
+			style="rounded,filled",
+			width=0.81944];
+		audit_login	[color="#94a3b8",
+			fillcolor="#ffffff",
+			fontcolor="#475569",
+			fontname=Helvetica,
+			fontsize=9,
+			height=0.5,
+			label=audit_login,
+			pos="176.5,113",
+			shape=box,
+			style="rounded,filled",
+			width=0.91667];
+	}
+	subgraph cluster_2 {
+		graph [bb="119,8,234,79",
+			color="#cbd5e1",
+			fontcolor="#475569",
+			fontsize=10,
+			label="libcrypto.so.3",
+			lheight=0.15,
+			lp="176.5,69.5",
+			lwidth=0.93,
+			style=rounded
+		];
+		CRYPTO_memcmp	[color="#94a3b8",
+			fillcolor="#ffffff",
+			fontcolor="#475569",
+			fontname=Helvetica,
+			fontsize=9,
+			height=0.5,
+			label=CRYPTO_memcmp,
+			pos="176.5,34",
+			shape=box,
+			style="rounded,filled",
+			width=1.375];
+	}
+	check_login	[color="#0f766e",
+		fillcolor="#e2e8f0",
+		fontcolor="#0f172a",
+		fontname=Helvetica,
+		fontsize=11,
+		height=0.5,
+		label="check_login
+5 blocks, M=3",
+		penwidth=2,
+		pos="47.5,113",
+		shape=box,
+		style="rounded,filled",
+		width=1.3194];
+	check_login -> find_user	[arrowsize=0.7,
+		color="#475569",
+		fontname=Helvetica,
+		fontsize=9,
+		penwidth=1.3,
+		pos="e,146.96,160.29 86.26,131.14 103.43,139.38 123.62,149.08 140.45,157.17"];
+	check_login -> audit_login	[arrowsize=0.7,
+		color="#475569",
+		fontname=Helvetica,
+		fontsize=9,
+		penwidth=1.3,
+		pos="e,143.22,113 95.069,113 108.57,113 123.17,113 136.18,113"];
+	check_login -> CRYPTO_memcmp	[arrowsize=0.7,
+		color="#475569",
+		fontname=Helvetica,
+		fontsize=9,
+		penwidth=1.3,
+		pos="e,146.5,52.04 77.636,94.876 96.352,83.234 120.77,68.047 140.53,55.755"];
+}

@@ -1,37 +1,60 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-usv-picture-scheme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+JqOnHq4T4mhltV4Nbz2+yD64F6bS/DSuHOd7v4f4L0='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
-<meta name="generator" content="USecVisLib 0.7.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OtDYOSCB7yM2XDWbIFPxUWQSje8k+gniPkZtBc5rwiQ='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta name="generator" content="USecVisLib 0.7.2">
 <title>Multi-Agent Customer Support</title>
 <style>
-:root { color-scheme: light; }
+:root {
+  color-scheme: light;
+  --page: #f8fafc; --text: #1f2937; --panel: #fff; --view: #fff; --line: #e2e8f0; --control: #cbd5e1;
+  --muted: #64748b; --soft: #f1f5f9; --metric: #eef2f7; --mode: #dbeafe; --mode-text: #1e3a8a;
+  --scenario: #fef2f2; --scenario-text: #7f1d1d; --scenario-metric: #fee2e2; --better: #dcfce7; --better-text: #14532d;
+  --row-hover: #eff6ff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-usv-scheme="light"]) {
+    color-scheme: dark;
+    --page: #020617; --text: #e2e8f0; --panel: #111827; --view: #0f172a; --line: #1f2937; --control: #334155;
+    --muted: #94a3b8; --soft: #1e293b; --metric: #1e293b; --mode: #1e3a8a; --mode-text: #dbeafe;
+    --scenario: #450a0a; --scenario-text: #fecaca; --scenario-metric: #7f1d1d; --better: #14532d; --better-text: #dcfce7;
+    --row-hover: #172554;
+  }
+}
+:root[data-usv-scheme="dark"] {
+  color-scheme: dark;
+  --page: #020617; --text: #e2e8f0; --panel: #111827; --view: #0f172a; --line: #1f2937; --control: #334155;
+  --muted: #94a3b8; --soft: #1e293b; --metric: #1e293b; --mode: #1e3a8a; --mode-text: #dbeafe;
+  --scenario: #450a0a; --scenario-text: #fecaca; --scenario-metric: #7f1d1d; --better: #14532d; --better-text: #dcfce7;
+  --row-hover: #172554;
+}
 * { box-sizing: border-box; }
-body { margin: 0; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2937; background: #f8fafc; }
+body { margin: 0; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); background: var(--page); }
 header { padding: 10px 16px; background: #0f172a; color: #f8fafc; }
 header h1 { margin: 0; font-size: 17px; }
 header p { margin: 2px 0 0; font-size: 12px; color: #94a3b8; }
-#bar { padding: 6px 16px; background: #fff; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+header .scheme { margin-left: auto; background: transparent; color: #cbd5e1; border-color: #475569; }
+#bar { padding: 6px 16px; background: var(--panel); border-bottom: 1px solid var(--line); font-size: 13px; }
 #bar .row, #bar .line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 3px 0; }
 [hidden] { display: none !important; }
-#bar .line-title { min-width: 80px; color: #64748b; }
-#bar .search { width: 220px; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 4px; }
-#bar .count { color: #64748b; }
-.btn, .chip, .close { border: 1px solid #cbd5e1; background: #fff; border-radius: 4px; padding: 2px 9px; cursor: pointer; font: inherit; }
+#bar .line-title { min-width: 80px; color: var(--muted); }
+#bar .search { width: 220px; padding: 4px 8px; border: 1px solid var(--control); border-radius: 4px; background: var(--panel); color: var(--text); }
+#bar .count { color: var(--muted); }
+.btn, .chip, .close { border: 1px solid var(--control); background: var(--panel); color: var(--text); border-radius: 4px; padding: 2px 9px; cursor: pointer; font: inherit; }
 .chip { border-radius: 999px; font-size: 12px; }
 .chip.on { background: #2563eb; border-color: #2563eb; color: #fff; }
-.mode-chip { padding: 2px 9px; border-radius: 999px; background: #dbeafe; color: #1e3a8a; }
-.metric { padding: 2px 8px; border-radius: 4px; background: #eef2f7; font-size: 12px; }
-#bar .scenario { padding: 3px 6px; border-radius: 4px; background: #fef2f2; color: #7f1d1d; }
-#bar .scenario .metric { background: #fee2e2; }
-#bar .scenario .metric.better { background: #dcfce7; color: #14532d; }
+.mode-chip { padding: 2px 9px; border-radius: 999px; background: var(--mode); color: var(--mode-text); }
+.metric { padding: 2px 8px; border-radius: 4px; background: var(--metric); font-size: 12px; }
+#bar .scenario { padding: 3px 6px; border-radius: 4px; background: var(--scenario); color: var(--scenario-text); }
+#bar .scenario .metric { background: var(--scenario-metric); }
+#bar .scenario .metric.better { background: var(--better); color: var(--better-text); }
 #details .btn.whatif-on { border-color: #f87171; color: #fca5a5; }
 #details .btn.small { margin-left: 6px; padding: 0 6px; font-size: 11px; }
 #details li.mitigated { text-decoration: line-through; color: #94a3b8; }
 main { display: flex; height: calc(100vh - 130px); min-height: 360px; }
-#view { position: relative; flex: 1; min-width: 0; overflow: hidden; background: #fff; cursor: grab; }
+#view { position: relative; flex: 1; min-width: 0; overflow: hidden; background: var(--view); cursor: grab; }
 #stage { transform-origin: 0 0; padding: 16px; }
 #stage svg { max-width: none; height: auto; display: block; }
 #details { width: 340px; overflow-y: auto; padding: 12px 16px; background: #0f172a; color: #e2e8f0; font-size: 13px; }
@@ -60,15 +83,15 @@ footer { padding: 4px 16px; font-size: 11px; color: #94a3b8; }
 header { display: flex; align-items: center; gap: 12px; }
 header .logo { max-height: 40px; max-width: 160px; }
 .classification { padding: 3px 16px; background: #b91c1c; color: #fff; font-weight: 700; text-align: center; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; }
-#findings { padding: 8px 16px 16px; background: #fff; border-top: 1px solid #e2e8f0; }
+#findings { padding: 8px 16px 16px; background: var(--panel); border-top: 1px solid var(--line); }
 #findings h2 { margin: 6px 0; font-size: 16px; }
 #findings h3 { margin: 14px 0 4px; font-size: 14px; }
-#findings .count, #findings .muted { color: #64748b; font-weight: normal; }
+#findings .count, #findings .muted { color: var(--muted); font-weight: normal; }
 #findings table { width: 100%; border-collapse: collapse; font-size: 13px; }
-#findings th, #findings td { padding: 4px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
-#findings th { background: #f1f5f9; }
+#findings th, #findings td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+#findings th { background: var(--soft); }
 #findings tr[data-ref-id] { cursor: pointer; }
-#findings tr[data-ref-id]:hover, #findings tr[data-ref-id]:focus { background: #eff6ff; outline: none; }
+#findings tr[data-ref-id]:hover, #findings tr[data-ref-id]:focus { background: var(--row-hover); outline: none; }
 @media print {
   #bar, #details, #tip { display: none !important; }
   main { height: auto; }
@@ -219,14 +242,18 @@ header .logo { max-height: 40px; max-width: 160px; }
 </style>
 </head>
 <body>
-<header><div><h1>Multi-Agent Customer Support</h1><p>MaestroThreatModel · Hierarchical multi-agent system with HITL escalation for customer-facing support.</p></div></header>
+<header><div><h1>Multi-Agent Customer Support</h1><p>MaestroThreatModel · Hierarchical multi-agent system with HITL escalation for customer-facing support.</p></div><button type="button" id="scheme" class="btn scheme" hidden></button></header>
 <div id="bar"></div>
 <main><div id="view"><div id="stage"><svg xmlns="http://www.w3.org/2000/svg" width="1017" height="584.85" viewBox="-36 -43.85 1017 584.85" preserveAspectRatio="xMidYMid meet" class="usv-svg usv-maestro" data-usv-engine="svg" data-usv-module="maestro" data-usv-theme="sv_default"><defs><filter id="usv-shadow-0" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.2" stdDeviation="2.2" flood-color="#0f172a" flood-opacity="0.28" /></filter><marker id="usv-arrow-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#8d6e63" /></marker><marker id="usv-arrow-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1976d2" /></marker><marker id="usv-arrow-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#0097a7" /></marker><marker id="usv-arrow-4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#388e3c" /></marker></defs><style type="text/css">
 .usv-maestro text { font-family: Helvetica Neue, Helvetica, Arial, sans-serif; }
 .usv-maestro .usv-node:hover rect, .usv-maestro .usv-node:hover polygon { stroke-width: 2.2; }
 </style><rect x="-36" y="-43.85" width="1017" height="584.85" rx="0" fill="#f8fafc" stroke="none" stroke-width="0" /><g class="usv-cluster" data-cluster-id="agent-ecosystem" data-group-id="agent-ecosystem" data-label="L7 — Agent Ecosystem"><rect x="8" y="68" width="231" height="118" rx="10" fill="#e3f2fd" stroke="#bdbdbd" stroke-width="1.2" /></g><g class="usv-cluster" data-cluster-id="foundation-models" data-group-id="foundation-models" data-label="L1 — Foundation Models"><rect x="705" y="55" width="232" height="442" rx="10" fill="#e8f5e9" stroke="#bdbdbd" stroke-width="1.2" /></g><g class="usv-edge usv-edge--chain" data-chain="CL-route-pivot" data-from="human_escalation" data-to="router"><path d="M 209 99.47 C 224.33 93.89 240.41 89.02 256 86 C 444.49 49.44 498.07 57.86 688 86 C 698.23 87.52 708.77 89.66 719.22 92.18 L 729.19 94.69" fill="none" stroke="#8d6e63" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--chain" data-chain="T-CL-005" data-from="human_escalation" data-to="router"><path d="M 231.07 135.63 C 239.51 135.4 247.89 135.19 256 135 C 418.03 131.24 606.29 128.58 719.14 127.17 L 729.15 127.05" fill="none" stroke="#1976d2" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-2)" /></g><g class="usv-edge usv-edge--chain" data-chain="T-CL-003" data-from="router" data-to="human_escalation"><path d="M 729.21 149.42 C 715.48 152.15 701.43 154.49 688 156 C 497.2 177.41 447.6 168.33 256 156 C 251.23 155.69 246.36 155.32 241.45 154.9 L 231.32 153.98" fill="none" stroke="#0097a7" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-3)" /></g><g class="usv-edge usv-edge--chain" data-chain="T-CL-006" data-from="router" data-to="human_escalation"><path d="M 732.41 165.61 C 723.06 170.29 713.78 175.13 705 180 C 697.13 184.37 696.63 188.45 688 191 C 503.86 245.38 444.61 226.94 256 191 C 244.41 188.79 232.54 185.58 220.91 181.82 L 211.19 178.54" fill="none" stroke="#388e3c" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-4)" /></g><g class="usv-node usv-node--agent usv-sev--critical" data-kind="agent" data-label="Human Agent Queue" data-layer="agent-ecosystem" data-node-id="human_escalation" data-severity="critical"><rect x="15.77" y="99.72" width="215.47" height="78.55" rx="10" fill="#90caf9" stroke="#e53935" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="123.5" y="123.72" text-anchor="middle" font-size="13" fill="#1f2937">Human Agent Queue</text><text x="123.5" y="142.57" text-anchor="middle" font-size="13" fill="#1f2937">human-in-the-loop · reactive</text><text x="123.5" y="161.42" text-anchor="middle" font-size="13" fill="#1f2937">C2 H11 M9</text></g><g class="usv-node usv-node--agent usv-sev--critical" data-kind="agent" data-label="Triage Router" data-layer="foundation-models" data-node-id="router" data-severity="critical"><rect x="729.64" y="86.72" width="182.71" height="78.55" rx="10" fill="#a5d6a7" stroke="#e53935" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="821" y="110.72" text-anchor="middle" font-size="13" fill="#1f2937">Triage Router</text><text x="821" y="129.57" text-anchor="middle" font-size="13" fill="#1f2937">task-oriented · reactive</text><text x="821" y="148.42" text-anchor="middle" font-size="13" fill="#1f2937">C9 H8 M11</text></g><g class="usv-node usv-node--agent usv-sev--critical" data-kind="agent" data-label="Billing Specialist" data-layer="foundation-models" data-node-id="billing" data-severity="critical"><rect x="717.21" y="194.72" width="207.59" height="78.55" rx="10" fill="#a5d6a7" stroke="#e53935" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="821" y="218.72" text-anchor="middle" font-size="13" fill="#1f2937">Billing Specialist</text><text x="821" y="237.57" text-anchor="middle" font-size="13" fill="#1f2937">task-oriented · deliberative</text><text x="821" y="256.43" text-anchor="middle" font-size="13" fill="#1f2937">C10 H11 M12</text></g><g class="usv-node usv-node--agent usv-sev--critical" data-kind="agent" data-label="Technical Support Specialist" data-layer="foundation-models" data-node-id="technical" data-severity="critical"><rect x="714.3" y="302.73" width="213.4" height="78.55" rx="10" fill="#a5d6a7" stroke="#e53935" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="821" y="326.73" text-anchor="middle" font-size="13" fill="#1f2937">Technical Support Specialist</text><text x="821" y="345.58" text-anchor="middle" font-size="13" fill="#1f2937">task-oriented · deliberative</text><text x="821" y="364.43" text-anchor="middle" font-size="13" fill="#1f2937">C10 H11 M12</text></g><g class="usv-node usv-node--agent usv-sev--critical" data-kind="agent" data-label="Account Management Agent" data-layer="foundation-models" data-node-id="account" data-severity="critical"><rect x="712.77" y="410.73" width="216.46" height="78.55" rx="10" fill="#a5d6a7" stroke="#e53935" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="821" y="434.73" text-anchor="middle" font-size="13" fill="#1f2937">Account Management Agent</text><text x="821" y="453.58" text-anchor="middle" font-size="13" fill="#1f2937">task-oriented · reactive</text><text x="821" y="472.43" text-anchor="middle" font-size="13" fill="#1f2937">C10 H11 M12</text></g><g class="usv-node usv-node--note" data-kind="note" data-label="Security &amp; Compliance" data-node-id="security_summary"><polygon points="36.57,0.15 210.43,0.15 222.43,12.15 222.43,47.85 210.43,59.85 36.57,59.85 24.57,47.85 24.57,12.15" fill="#ffe0b2" stroke="#e65100" stroke-width="1" stroke-linejoin="round" filter="url(#usv-shadow-0)" /><text x="123.5" y="24.15" text-anchor="middle" font-size="13" fill="#bf360c">Security &amp; Compliance</text><text x="123.5" y="43" text-anchor="middle" font-size="13" fill="#bf360c">1 preventive | 0 detective</text></g><g class="usv-label usv-label--cluster" data-cluster-id="agent-ecosystem"><text x="18" y="82" text-anchor="start" font-size="12" fill="#e3f2fd" font-weight="bold" stroke="#e3f2fd" stroke-width="4.8" stroke-linejoin="round">L7 — Agent Ecosystem</text><text x="18" y="82" text-anchor="start" font-size="12" fill="#374151" font-weight="bold">L7 — Agent Ecosystem</text></g><g class="usv-label usv-label--cluster" data-cluster-id="foundation-models"><text x="715" y="69" text-anchor="start" font-size="12" fill="#e8f5e9" font-weight="bold" stroke="#e8f5e9" stroke-width="4.8" stroke-linejoin="round">L1 — Foundation Models</text><text x="715" y="69" text-anchor="start" font-size="12" fill="#374151" font-weight="bold">L1 — Foundation Models</text></g><text x="-14" y="-19.65" text-anchor="start" font-size="15" font-weight="600" fill="#111827" opacity="0.65" letter-spacing="0.4">Multi-Agent Customer Support</text><g class="usv-edge-label" data-from="human_escalation" data-to="router"><text x="472" y="58.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">CL-route-pivot: Router prompt injection escalates to billing tool misuse</text><text x="472" y="58.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">CL-route-pivot: Router prompt injection escalates to billing tool misuse</text></g><g class="usv-edge-label" data-from="human_escalation" data-to="router"><text x="472" y="124.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">T-CL-005: Goal Misalignment Cascade</text><text x="472" y="124.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">T-CL-005: Goal Misalignment Cascade</text></g><g class="usv-edge-label" data-from="router" data-to="human_escalation"><text x="472" y="152.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">T-CL-003: Cross-Layer Privilege Escalation</text><text x="472" y="152.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">T-CL-003: Cross-Layer Privilege Escalation</text></g><g class="usv-edge-label" data-from="router" data-to="human_escalation"><text x="472" y="187.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#f8fafc" stroke="#f8fafc" stroke-width="3.2" stroke-linejoin="round">T-CL-006: Cascade Failure Propagation</text><text x="472" y="187.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#64748b">T-CL-006: Cascade Failure Propagation</text></g></svg></div></div><aside id="details" hidden></aside></main>
 <div id="tip" hidden></div>
-<footer>Interactive export by USecVisLib 0.7.0 (VULNEX). Works offline; nothing is loaded from the network.</footer>
+<footer>Interactive export by USecVisLib 0.7.2 (VULNEX). Works offline; nothing is loaded from the network.</footer>
+<template id="usv-other-scheme"><svg xmlns="http://www.w3.org/2000/svg" width="1017" height="584.85" viewBox="-36 -43.85 1017 584.85" preserveAspectRatio="xMidYMid meet" class="usv-svg usv-maestro" data-usv-engine="svg" data-usv-module="maestro" data-usv-theme="sv_dark"><defs><filter id="usv-shadow-0" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.2" stdDeviation="2.6" flood-color="#0f172a" flood-opacity="0.28" /></filter><marker id="usv-arrow-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#8d6e63" /></marker><marker id="usv-arrow-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#1976d2" /></marker><marker id="usv-arrow-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#0097a7" /></marker><marker id="usv-arrow-4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#388e3c" /></marker></defs><style type="text/css">
+.usv-maestro text { font-family: Helvetica Neue, Helvetica, Arial, sans-serif; }
+.usv-maestro .usv-node:hover rect, .usv-maestro .usv-node:hover polygon { stroke-width: 2.2; }
+</style><rect x="-36" y="-43.85" width="1017" height="584.85" rx="0" fill="#0f172a" stroke="none" stroke-width="0" /><g class="usv-cluster" data-cluster-id="agent-ecosystem" data-group-id="agent-ecosystem" data-label="L7 — Agent Ecosystem"><rect x="8" y="68" width="231" height="118" rx="10" fill="#1e3a5f" stroke="#475569" stroke-width="1.2" /></g><g class="usv-cluster" data-cluster-id="foundation-models" data-group-id="foundation-models" data-label="L1 — Foundation Models"><rect x="705" y="55" width="232" height="442" rx="10" fill="#1f3d2b" stroke="#475569" stroke-width="1.2" /></g><g class="usv-edge usv-edge--chain" data-chain="CL-route-pivot" data-from="human_escalation" data-to="router"><path d="M 209 99.47 C 224.33 93.89 240.41 89.02 256 86 C 444.49 49.44 498.07 57.86 688 86 C 698.23 87.52 708.77 89.66 719.22 92.18 L 729.19 94.69" fill="none" stroke="#8d6e63" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-1)" /></g><g class="usv-edge usv-edge--chain" data-chain="T-CL-005" data-from="human_escalation" data-to="router"><path d="M 231.07 135.63 C 239.51 135.4 247.89 135.19 256 135 C 418.03 131.24 606.29 128.58 719.14 127.17 L 729.15 127.05" fill="none" stroke="#1976d2" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-2)" /></g><g class="usv-edge usv-edge--chain" data-chain="T-CL-003" data-from="router" data-to="human_escalation"><path d="M 729.21 149.42 C 715.48 152.15 701.43 154.49 688 156 C 497.2 177.41 447.6 168.33 256 156 C 251.23 155.69 246.36 155.32 241.45 154.9 L 231.32 153.98" fill="none" stroke="#0097a7" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-3)" /></g><g class="usv-edge usv-edge--chain" data-chain="T-CL-006" data-from="router" data-to="human_escalation"><path d="M 732.41 165.61 C 723.06 170.29 713.78 175.13 705 180 C 697.13 184.37 696.63 188.45 688 191 C 503.86 245.38 444.61 226.94 256 191 C 244.41 188.79 232.54 185.58 220.91 181.82 L 211.19 178.54" fill="none" stroke="#388e3c" stroke-width="1.6" stroke-linecap="round" marker-end="url(#usv-arrow-4)" /></g><g class="usv-node usv-node--agent usv-sev--critical" data-kind="agent" data-label="Human Agent Queue" data-layer="agent-ecosystem" data-node-id="human_escalation" data-severity="critical"><rect x="15.77" y="99.72" width="215.47" height="78.55" rx="10" fill="#2b6cb0" stroke="#ff6b6b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="123.5" y="123.72" text-anchor="middle" font-size="13" fill="#f8fafc">Human Agent Queue</text><text x="123.5" y="142.57" text-anchor="middle" font-size="13" fill="#f8fafc">human-in-the-loop · reactive</text><text x="123.5" y="161.42" text-anchor="middle" font-size="13" fill="#f8fafc">C2 H11 M9</text></g><g class="usv-node usv-node--agent usv-sev--critical" data-kind="agent" data-label="Triage Router" data-layer="foundation-models" data-node-id="router" data-severity="critical"><rect x="729.64" y="86.72" width="182.71" height="78.55" rx="10" fill="#2f855a" stroke="#ff6b6b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="821" y="110.72" text-anchor="middle" font-size="13" fill="#f8fafc">Triage Router</text><text x="821" y="129.57" text-anchor="middle" font-size="13" fill="#f8fafc">task-oriented · reactive</text><text x="821" y="148.42" text-anchor="middle" font-size="13" fill="#f8fafc">C9 H8 M11</text></g><g class="usv-node usv-node--agent usv-sev--critical" data-kind="agent" data-label="Billing Specialist" data-layer="foundation-models" data-node-id="billing" data-severity="critical"><rect x="717.21" y="194.72" width="207.59" height="78.55" rx="10" fill="#2f855a" stroke="#ff6b6b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="821" y="218.72" text-anchor="middle" font-size="13" fill="#f8fafc">Billing Specialist</text><text x="821" y="237.57" text-anchor="middle" font-size="13" fill="#f8fafc">task-oriented · deliberative</text><text x="821" y="256.43" text-anchor="middle" font-size="13" fill="#f8fafc">C10 H11 M12</text></g><g class="usv-node usv-node--agent usv-sev--critical" data-kind="agent" data-label="Technical Support Specialist" data-layer="foundation-models" data-node-id="technical" data-severity="critical"><rect x="714.3" y="302.73" width="213.4" height="78.55" rx="10" fill="#2f855a" stroke="#ff6b6b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="821" y="326.73" text-anchor="middle" font-size="13" fill="#f8fafc">Technical Support Specialist</text><text x="821" y="345.58" text-anchor="middle" font-size="13" fill="#f8fafc">task-oriented · deliberative</text><text x="821" y="364.43" text-anchor="middle" font-size="13" fill="#f8fafc">C10 H11 M12</text></g><g class="usv-node usv-node--agent usv-sev--critical" data-kind="agent" data-label="Account Management Agent" data-layer="foundation-models" data-node-id="account" data-severity="critical"><rect x="712.77" y="410.73" width="216.46" height="78.55" rx="10" fill="#2f855a" stroke="#ff6b6b" stroke-width="1" filter="url(#usv-shadow-0)" /><text x="821" y="434.73" text-anchor="middle" font-size="13" fill="#f8fafc">Account Management Agent</text><text x="821" y="453.58" text-anchor="middle" font-size="13" fill="#f8fafc">task-oriented · reactive</text><text x="821" y="472.43" text-anchor="middle" font-size="13" fill="#f8fafc">C10 H11 M12</text></g><g class="usv-node usv-node--note" data-kind="note" data-label="Security &amp; Compliance" data-node-id="security_summary"><polygon points="36.57,0.15 210.43,0.15 222.43,12.15 222.43,47.85 210.43,59.85 36.57,59.85 24.57,47.85 24.57,12.15" fill="#3e2c1c" stroke="#ffb74d" stroke-width="1" stroke-linejoin="round" filter="url(#usv-shadow-0)" /><text x="123.5" y="24.15" text-anchor="middle" font-size="13" fill="#ffcc80">Security &amp; Compliance</text><text x="123.5" y="43" text-anchor="middle" font-size="13" fill="#ffcc80">1 preventive | 0 detective</text></g><g class="usv-label usv-label--cluster" data-cluster-id="agent-ecosystem"><text x="18" y="82" text-anchor="start" font-size="12" fill="#1e3a5f" font-weight="bold" stroke="#1e3a5f" stroke-width="4.8" stroke-linejoin="round">L7 — Agent Ecosystem</text><text x="18" y="82" text-anchor="start" font-size="12" fill="#cbd5e1" font-weight="bold">L7 — Agent Ecosystem</text></g><g class="usv-label usv-label--cluster" data-cluster-id="foundation-models"><text x="715" y="69" text-anchor="start" font-size="12" fill="#1f3d2b" font-weight="bold" stroke="#1f3d2b" stroke-width="4.8" stroke-linejoin="round">L1 — Foundation Models</text><text x="715" y="69" text-anchor="start" font-size="12" fill="#cbd5e1" font-weight="bold">L1 — Foundation Models</text></g><text x="-14" y="-19.65" text-anchor="start" font-size="15" font-weight="600" fill="#e2e8f0" opacity="0.65" letter-spacing="0.4">Multi-Agent Customer Support</text><g class="usv-edge-label" data-from="human_escalation" data-to="router"><text x="472" y="58.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#0f172a" stroke="#0f172a" stroke-width="3.2" stroke-linejoin="round">CL-route-pivot: Router prompt injection escalates to billing tool misuse</text><text x="472" y="58.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#94a3b8">CL-route-pivot: Router prompt injection escalates to billing tool misuse</text></g><g class="usv-edge-label" data-from="human_escalation" data-to="router"><text x="472" y="124.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#0f172a" stroke="#0f172a" stroke-width="3.2" stroke-linejoin="round">T-CL-005: Goal Misalignment Cascade</text><text x="472" y="124.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#94a3b8">T-CL-005: Goal Misalignment Cascade</text></g><g class="usv-edge-label" data-from="router" data-to="human_escalation"><text x="472" y="152.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#0f172a" stroke="#0f172a" stroke-width="3.2" stroke-linejoin="round">T-CL-003: Cross-Layer Privilege Escalation</text><text x="472" y="152.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#94a3b8">T-CL-003: Cross-Layer Privilege Escalation</text></g><g class="usv-edge-label" data-from="router" data-to="human_escalation"><text x="472" y="187.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#0f172a" stroke="#0f172a" stroke-width="3.2" stroke-linejoin="round">T-CL-006: Cascade Failure Propagation</text><text x="472" y="187.1" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.3" fill="#94a3b8">T-CL-006: Cascade Failure Propagation</text></g></svg></template>
 <script type="application/json" id="usv-model">{"version":1,"module":"maestro","title":"Multi-Agent Customer Support","metadata":{"description":"Hierarchical multi-agent system with HITL escalation for customer-facing support.","version":"1.0"},"nodes":{"human_escalation":{"label":"Human Agent Queue","kind":"agent","severity":"critical","group":"agent-ecosystem","facets":{"layer":"agent-ecosystem"},"fields":[{"label":"Type","value":"human-in-the-loop"},{"label":"Autonomy","value":"reactive"},{"label":"Layers","value":"L7 — Agent Ecosystem, L5 — Evaluation and Observability"}],"lists":[{"label":"Goals","items":["handle ambiguous escalations","supervise high-impact actions"]},{"label":"Capabilities","items":["human-judgment"]},{"label":"Tools","items":["escalation-queue"]},{"label":"Threats","items":["critical · Agent Identity Attacks (identified, likelihood medium)","critical · Agent Goal Manipulation (identified, likelihood medium)","high · Compromised Observability Tools (identified, likelihood low)","high · Detection Evasion (identified, likelihood medium)","high · Log / Dashboard Leakage (identified, likelihood high)","high · Observability Poisoning (identified, likelihood low)","high · Compromised Agent in Ecosystem (identified, likelihood medium)","high · Agent Impersonation (identified, likelihood medium)","high · Agent Tool Misuse (identified, likelihood high)","high · Integration Risks (identified, likelihood medium)","high · Compromised Agent Registry (identified, likelihood low)","high · Log Injection (Cover Tracks) (identified, likelihood medium)","high · False-Positive Flooding (identified, likelihood medium)","medium · Metric Manipulation (identified, likelihood medium)","medium · Observability DoS (identified, likelihood medium)","medium · Marketplace Manipulation (identified, likelihood medium)","medium · Horizontal / Vertical Solution Vulnerabilities (identified, likelihood medium)","medium · Repudiation of Agent Actions (identified, likelihood medium)","medium · Malicious Discovery Manipulation (identified, likelihood medium)","medium · Pricing Model Exploitation (identified, likelihood high)","medium · Inaccurate Capability Descriptions (identified, likelihood high)","medium · Reputation Manipulation (identified, likelihood medium)"]},{"label":"Mitigations","items":["Mutual authentication between agents (mTLS / signed tokens) (planned)","Human approval for high-impact actions (refunds \u003e $X) (implemented)"]}]},"router":{"label":"Triage Router","kind":"agent","severity":"critical","group":"foundation-models","facets":{"layer":"foundation-models"},"fields":[{"label":"Type","value":"task-oriented"},{"label":"Autonomy","value":"reactive"},{"label":"Layers","value":"L1 — Foundation Models, L3 — Agent Frameworks, L7 — Agent Ecosystem"}],"lists":[{"label":"Goals","items":["classify incoming customer query","route to specialist agent"]},{"label":"Capabilities","items":["llm-inference","intent-classification"]},{"label":"Tools","items":["intent-classifier"]},{"label":"Threats","items":["critical · Backdoor Attacks (identified, likelihood low)","critical · Compromised Framework Components (identified, likelihood low)","critical · Framework Backdoor (identified, likelihood low)","critical · Input Validation / Code Injection (identified, likelihood medium)","critical · Supply Chain Attack (identified, likelihood medium)","critical · Agent Impersonation (in-progress, likelihood medium)","critical · Agent Identity Attacks (identified, likelihood medium)","critical · Agent Goal Manipulation (identified, likelihood medium)","critical · Sleeper Agents (identified, likelihood low)","high · Adversarial Examples (identified, likelihood medium)","high · Model Stealing / Extraction (identified, likelihood medium)","high · Training Data Poisoning (identified, likelihood medium)","high · Framework Evasion (identified, likelihood medium)","high · Compromised Agent in Ecosystem (identified, likelihood medium)","high · Agent Tool Misuse (identified, likelihood high)","high · Integration Risks (identified, likelihood medium)","high · Compromised Agent Registry (identified, likelihood low)","medium · Membership Inference (identified, likelihood medium)","medium · Model Reprogramming (identified, likelihood low)","medium · Computational DoS (identified, likelihood high)","medium · Framework API DoS (identified, likelihood medium)","medium · Marketplace Manipulation (identified, likelihood medium)","medium · Horizontal / Vertical Solution Vulnerabilities (identified, likelihood medium)","medium · Repudiation of Agent Actions (identified, likelihood medium)","medium · Malicious Discovery Manipulation (identified, likelihood medium)","medium · Pricing Model Exploitation (identified, likelihood high)","medium · Inaccurate Capability Descriptions (identified, likelihood high)","medium · Reputation Manipulation (identified, likelihood medium)"]},{"label":"Mitigations","items":["Mutual authentication between agents (mTLS / signed tokens) (planned)","Human approval for high-impact actions (refunds \u003e $X) (implemented)"]}]},"billing":{"label":"Billing Specialist","kind":"agent","severity":"critical","group":"foundation-models","facets":{"layer":"foundation-models"},"fields":[{"label":"Type","value":"task-oriented"},{"label":"Autonomy","value":"deliberative"},{"label":"Layers","value":"L1 — Foundation Models, L2 — Data Operations, L3 — Agent Frameworks, L7 — Agent Ecosystem"}],"lists":[{"label":"Goals","items":["resolve billing inquiries","process refunds within policy"]},{"label":"Capabilities","items":["llm-inference","tool-use"]},{"label":"Tools","items":["billing-db-query","refund-api","invoice-fetch"]},{"label":"Assets","items":["Billing Database (high)"]},{"label":"Threats","items":["critical · Backdoor Attacks (identified, likelihood low)","critical · Compromised RAG Pipeline (identified, likelihood medium)","critical · Compromised Framework Components (identified, likelihood low)","critical · Framework Backdoor (identified, likelihood low)","critical · Input Validation / Code Injection (identified, likelihood medium)","critical · Supply Chain Attack (identified, likelihood medium)","critical · Agent Identity Attacks (identified, likelihood medium)","critical · Agent Tool Misuse (identified, likelihood high)","critical · Agent Goal Manipulation (identified, likelihood medium)","critical · Sleeper Agents (identified, likelihood low)","high · Adversarial Examples (identified, likelihood medium)","high · Model Stealing / Extraction (identified, likelihood medium)","high · Training Data Poisoning (identified, likelihood medium)","high · Data Poisoning (Operational) (identified, likelihood medium)","high · Data Exfiltration (identified, likelihood medium)","high · Data Tampering (identified, likelihood medium)","high · Framework Evasion (identified, likelihood medium)","high · Compromised Agent in Ecosystem (identified, likelihood medium)","high · Agent Impersonation (identified, likelihood medium)","high · Integration Risks (identified, likelihood medium)","high · Compromised Agent Registry (identified, likelihood low)","medium · Membership Inference (identified, likelihood medium)","medium · Model Reprogramming (identified, likelihood low)","medium · Computational DoS (identified, likelihood high)","medium · Data Operations DoS (identified, likelihood medium)","medium · Framework API DoS (identified, likelihood medium)","medium · Marketplace Manipulation (identified, likelihood medium)","medium · Horizontal / Vertical Solution Vulnerabilities (identified, likelihood medium)","medium · Repudiation of Agent Actions (identified, likelihood medium)","medium · Malicious Discovery Manipulation (identified, likelihood medium)","medium · Pricing Model Exploitation (identified, likelihood high)","medium · Inaccurate Capability Descriptions (identified, likelihood high)","medium · Reputation Manipulation (identified, likelihood medium)"]},{"label":"Mitigations","items":["Human approval for high-impact actions (refunds \u003e $X) (implemented)","Mutual authentication between agents (mTLS / signed tokens) (planned)"]}]},"technical":{"label":"Technical Support Specialist","kind":"agent","severity":"critical","group":"foundation-models","facets":{"layer":"foundation-models"},"fields":[{"label":"Type","value":"task-oriented"},{"label":"Autonomy","value":"deliberative"},{"label":"Layers","value":"L1 — Foundation Models, L2 — Data Operations, L3 — Agent Frameworks, L7 — Agent Ecosystem"}],"lists":[{"label":"Goals","items":["diagnose technical issues","create support tickets"]},{"label":"Capabilities","items":["llm-inference","vector-search","tool-use"]},{"label":"Tools","items":["kb-search","ticket-create","log-fetch"]},{"label":"Assets","items":["Technical Knowledge Base (medium)"]},{"label":"Threats","items":["critical · Backdoor Attacks (identified, likelihood low)","critical · Data Exfiltration (identified, likelihood medium)","critical · Compromised RAG Pipeline (identified, likelihood medium)","critical · Compromised Framework Components (identified, likelihood low)","critical · Framework Backdoor (identified, likelihood low)","critical · Input Validation / Code Injection (identified, likelihood medium)","critical · Supply Chain Attack (identified, likelihood medium)","critical · Agent Identity Attacks (identified, likelihood medium)","critical · Agent Goal Manipulation (identified, likelihood medium)","critical · Sleeper Agents (identified, likelihood low)","high · Adversarial Examples (identified, likelihood medium)","high · Model Stealing / Extraction (identified, likelihood medium)","high · Training Data Poisoning (identified, likelihood medium)","high · Data Poisoning (Operational) (identified, likelihood medium)","high · Data Tampering (identified, likelihood medium)","high · Framework Evasion (identified, likelihood medium)","high · Compromised Agent in Ecosystem (identified, likelihood medium)","high · Agent Impersonation (identified, likelihood medium)","high · Agent Tool Misuse (identified, likelihood high)","high · Integration Risks (identified, likelihood medium)","high · Compromised Agent Registry (identified, likelihood low)","medium · Membership Inference (identified, likelihood medium)","medium · Model Reprogramming (identified, likelihood low)","medium · Computational DoS (identified, likelihood high)","medium · Data Operations DoS (identified, likelihood medium)","medium · Framework API DoS (identified, likelihood medium)","medium · Marketplace Manipulation (identified, likelihood medium)","medium · Horizontal / Vertical Solution Vulnerabilities (identified, likelihood medium)","medium · Repudiation of Agent Actions (identified, likelihood medium)","medium · Malicious Discovery Manipulation (identified, likelihood medium)","medium · Pricing Model Exploitation (identified, likelihood high)","medium · Inaccurate Capability Descriptions (identified, likelihood high)","medium · Reputation Manipulation (identified, likelihood medium)"]},{"label":"Mitigations","items":["Mutual authentication between agents (mTLS / signed tokens) (planned)","Human approval for high-impact actions (refunds \u003e $X) (implemented)"]}]},"account":{"label":"Account Management Agent","kind":"agent","severity":"critical","group":"foundation-models","facets":{"layer":"foundation-models"},"fields":[{"label":"Type","value":"task-oriented"},{"label":"Autonomy","value":"reactive"},{"label":"Layers","value":"L1 — Foundation Models, L2 — Data Operations, L3 — Agent Frameworks, L7 — Agent Ecosystem"}],"lists":[{"label":"Goals","items":["handle account changes","verify identity"]},{"label":"Capabilities","items":["llm-inference","tool-use"]},{"label":"Tools","items":["account-update","identity-verify"]},{"label":"Threats","items":["critical · Backdoor Attacks (identified, likelihood low)","critical · Data Exfiltration (identified, likelihood medium)","critical · Compromised RAG Pipeline (identified, likelihood medium)","critical · Compromised Framework Components (identified, likelihood low)","critical · Framework Backdoor (identified, likelihood low)","critical · Input Validation / Code Injection (identified, likelihood medium)","critical · Supply Chain Attack (identified, likelihood medium)","critical · Agent Identity Attacks (identified, likelihood medium)","critical · Agent Goal Manipulation (identified, likelihood medium)","critical · Sleeper Agents (identified, likelihood low)","high · Adversarial Examples (identified, likelihood medium)","high · Model Stealing / Extraction (identified, likelihood medium)","high · Training Data Poisoning (identified, likelihood medium)","high · Data Poisoning (Operational) (identified, likelihood medium)","high · Data Tampering (identified, likelihood medium)","high · Framework Evasion (identified, likelihood medium)","high · Compromised Agent in Ecosystem (identified, likelihood medium)","high · Agent Impersonation (identified, likelihood medium)","high · Agent Tool Misuse (identified, likelihood high)","high · Integration Risks (identified, likelihood medium)","high · Compromised Agent Registry (identified, likelihood low)","medium · Membership Inference (identified, likelihood medium)","medium · Model Reprogramming (identified, likelihood low)","medium · Computational DoS (identified, likelihood high)","medium · Data Operations DoS (identified, likelihood medium)","medium · Framework API DoS (identified, likelihood medium)","medium · Marketplace Manipulation (identified, likelihood medium)","medium · Horizontal / Vertical Solution Vulnerabilities (identified, likelihood medium)","medium · Repudiation of Agent Actions (identified, likelihood medium)","medium · Malicious Discovery Manipulation (identified, likelihood medium)","medium · Pricing Model Exploitation (identified, likelihood high)","medium · Inaccurate Capability Descriptions (identified, likelihood high)","medium · Reputation Manipulation (identified, likelihood medium)"]},{"label":"Mitigations","items":["Mutual authentication between agents (mTLS / signed tokens) (planned)","Human approval for high-impact actions (refunds \u003e $X) (implemented)"]}]},"security_summary":{"label":"Security \u0026 Compliance","kind":"note","description":"1 preventive and 0 detective mitigations implemented","lists":[{"label":"Mitigations","items":["Mutual authentication between agents (mTLS / signed tokens) (preventive, planned)","Human approval for high-impact actions (refunds \u003e $X) (preventive, implemented)"]}]}},"edges":[{"id":"human_escalation\u003erouter#0","from":"human_escalation","to":"router","kind":"chain","severity":"critical","fields":[{"label":"Cross-layer threat","value":"CL-route-pivot: Router prompt injection escalates to billing tool misuse"}]},{"id":"human_escalation\u003erouter#1","from":"human_escalation","to":"router","kind":"chain","severity":"high","description":"Misaligned goal in one agent propagates through agent interactions.","fields":[{"label":"Cross-layer threat","value":"T-CL-005: Goal Misalignment Cascade"}]},{"id":"router\u003ehuman_escalation#0","from":"router","to":"human_escalation","kind":"chain","severity":"critical","description":"Unauthorized escalation spanning layer boundaries.","fields":[{"label":"Cross-layer threat","value":"T-CL-003: Cross-Layer Privilege Escalation"}]},{"id":"router\u003ehuman_escalation#1","from":"router","to":"human_escalation","kind":"chain","severity":"high","description":"A failure or compromise in one agent propagates through downstream agents via shared state, tool dependencies, or message buses, amplifying impact beyond the initial compromise.","fields":[{"label":"Cross-layer threat","value":"T-CL-006: Cascade Failure Propagation"}]}],"groups":{"agent-ecosystem":{"label":"L7 — Agent Ecosystem","kind":"cluster","members":["human_escalation"]},"foundation-models":{"label":"L1 — Foundation Models","kind":"cluster","members":["router","billing","technical","account"]}},"facets":{"kind":["agent","note"],"severity":["critical"],"group":["agent-ecosystem","foundation-models"],"layer":["foundation-models","agent-ecosystem"]},"views":{"chains":[{"id":"CL-route-pivot","severity":"critical","path":["human_escalation","router"],"edges":["human_escalation\u003erouter#0"]},{"id":"T-CL-005","severity":"high","path":["human_escalation","router"],"edges":["human_escalation\u003erouter#1"]},{"id":"T-CL-003","severity":"critical","path":["router","human_escalation"],"edges":["router\u003ehuman_escalation#0"]},{"id":"T-CL-006","severity":"high","path":["router","human_escalation"],"edges":["router\u003ehuman_escalation#1"]}]}}</script>
 <script type="module">
 /*
@@ -276,14 +303,44 @@ const OVERLAY_TITLES = {
   cycles: 'Cycles',
   chains: 'Cross-layer chains',
   state: 'States',
-  band: 'Entropy bands'
+  band: 'Entropy bands',
+  loops: 'Loops',
+  sinks: 'Sinks',
+  sources: 'Inputs',
+  unreachable: 'Unreachable',
+  complexity: 'Complexity',
+  exposure: 'Exposure'
 }
-const NOT_OVERLAYS = new Set(['attack_paths', 'metrics', 'implied', 'entries', 'requires', 'threats', 'facet_labels', 'worst_state'])
+const NOT_OVERLAYS = new Set([
+  'attack_paths',
+  'paths',
+  'path_search',
+  'paths_kind',
+  'metrics',
+  'implied',
+  'entries',
+  'requires',
+  'threats',
+  'facet_labels',
+  'worst_state'
+])
 
 // What-if actions per module: on node kinds, and on any edge
 const WHAT_IF_ACTIONS = {
   attackgraph: { node: { vulnerability: 'Mark patched', exploit: 'Mark patched' }, edge: 'Block' },
-  privilegegradient: { edge: 'Remove influence' }
+  privilegegradient: { edge: 'Remove influence' },
+  // Control flow: a block that never runs (a check that always fails), a branch never taken
+  controlflow: { node: { normal: 'Remove block', exit: 'Remove block', function: 'Remove function' }, edge: 'Block edge' }
+}
+
+/**
+ * The precomputed source / target path pairs of a model: attack graphs'
+ * views.attack_paths, or the generic views.paths (control flow).
+ */
+export function pathPairs(views) {
+  if (!views) return []
+  if (Array.isArray(views.attack_paths)) return views.attack_paths
+  return Array.isArray(views.paths) ? views.paths : []
 }
 
 /** A reference to a drawn element: {type: 'node' | 'edge' | 'group', id}. */
@@ -596,7 +653,7 @@ export function attach(svg, model, options = {}) {
    */
   function summarize() {
     const views = (usable && usable.views) || {}
-    const pairs = (Array.isArray(views.attack_paths) ? views.attack_paths : [])
+    const pairs = pathPairs(views)
       .filter((p) => p && nodes.has(p.source) && nodes.has(p.target))
       .map((p) => [p.source, p.target])
     const entries = [...new Set([...pairs.map(([source]) => source), ...(Array.isArray(views.entries) ? views.entries : [])])].filter((id) => nodes.has(id))
@@ -1625,6 +1682,36 @@ function duration(minutes) {
 }
 
 /**
+ * Light/dark: the page follows the viewer's colour-scheme preference until
+ * the toggle is used, then keeps that choice. Sets data-usv-scheme on <html>
+ * (the page CSS reads it) and calls onChange('light' | 'dark') at once and
+ * on every change; onChange repaints the picture.
+ */
+export function mountSchemes(toggle, onChange) {
+  const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null
+  let chosen = null
+  const current = () => chosen || (media && media.matches ? 'dark' : 'light')
+  const apply = () => {
+    const scheme = current()
+    document.documentElement.setAttribute('data-usv-scheme', scheme)
+    if (toggle) {
+      toggle.textContent = scheme === 'dark' ? 'Light' : 'Dark'
+      toggle.title = `Show the ${scheme === 'dark' ? 'light' : 'dark'} colour scheme`
+    }
+    onChange(scheme)
+  }
+  if (toggle) {
+    toggle.hidden = false
+    toggle.addEventListener('click', () => {
+      chosen = current() === 'dark' ? 'light' : 'dark'
+      apply()
+    })
+  }
+  if (media && media.addEventListener) media.addEventListener('change', () => chosen || apply())
+  apply()
+}
+
+/**
  * Mount the page UI.
  *
  * @param {object} parts - {stage, viewport, bar, details, tip, model}
@@ -1844,19 +1931,21 @@ export function mountPage({ stage, viewport, bar, details, tip, model, findings 
   viewBtn.hidden = !overlayRows.childElementCount
   if (overlayRows.childElementCount) bar.append(overlayRows)
 
-  // Attack paths: the source / target pairs precomputed in the model (no server here)
-  const pairs = (model && model.views && model.views.attack_paths) || []
+  // Paths: the source / target pairs precomputed in the model (no server here)
+  const pairs = pathPairs(model && model.views)
+  const attackPaths = !!(model && model.views && model.views.attack_paths)
   let paths = []
   let pathIndex = 0
   const pathLine = el('div', 'line')
   const pathInfo = el('span', 'count')
   const select = el('select', 'pairs')
   if (pairs.length) {
-    select.setAttribute('aria-label', 'Attack path')
-    select.append(new Option('Attack paths…', ''))
+    select.setAttribute('aria-label', attackPaths ? 'Attack path' : 'Path')
+    select.append(new Option(attackPaths ? 'Attack paths…' : 'Paths…', ''))
     pairs.forEach((pair, i) => {
       const name = (id) => (model.nodes[id] || {}).label || id
-      select.append(new Option(`${name(pair.source)} → ${name(pair.target)}`, String(i)))
+      const note = pair.label ? ` (${pair.label})` : ''
+      select.append(new Option(`${name(pair.source)} → ${name(pair.target)}${note}`, String(i)))
     })
     select.addEventListener('change', () => {
       paths = pathsFor(select.value)
@@ -1898,7 +1987,8 @@ export function mountPage({ stage, viewport, bar, details, tip, model, findings 
     const s = whatIf.summary
     const metric = (text, better) => scenarioLine.append(el('span', better ? 'metric better' : 'metric', text))
     if (s && s.pairs.total) {
-      metric(`Attack paths ${s.paths.before} → ${s.paths.after}`, s.paths.after < s.paths.before)
+      const pathWord = model && model.views && model.views.attack_paths ? 'Attack paths' : 'Paths'
+      metric(`${pathWord} ${s.paths.before} → ${s.paths.after}`, s.paths.after < s.paths.before)
       metric(`Targets reachable ${s.pairs.before} → ${s.pairs.after} of ${s.pairs.total}`, s.pairs.after < s.pairs.before)
     }
     if (s && s.entries.length) metric(`Reachable from entry points ${s.reachable.before} → ${s.reachable.after}`, s.reachable.after < s.reachable.before)
@@ -2204,14 +2294,28 @@ export function mountPage({ stage, viewport, bar, details, tip, model, findings 
 
 
 const model = JSON.parse(document.getElementById('usv-model').textContent)
-mountPage({
-  stage: document.getElementById('stage'),
-  viewport: document.getElementById('view'),
-  bar: document.getElementById('bar'),
-  details: document.getElementById('details'),
-  tip: document.getElementById('tip'),
-  findings: document.getElementById('findings'),
-  model
+const stage = document.getElementById('stage')
+const own = document.documentElement.getAttribute('data-usv-picture-scheme')
+const pictures = { [own]: stage.querySelector('svg').cloneNode(true) }
+const other = document.getElementById('usv-other-scheme')
+if (other) pictures[own === 'dark' ? 'light' : 'dark'] = other.content.querySelector('svg')
+let ctl = null
+let shown = own
+mountSchemes(document.getElementById('scheme'), (scheme) => {
+  const want = pictures[scheme] ? scheme : own
+  if (ctl && want === shown) return
+  if (ctl) ctl.unmount()
+  if (want !== shown) stage.replaceChildren(pictures[want].cloneNode(true))
+  shown = want
+  ctl = mountPage({
+    stage,
+    viewport: document.getElementById('view'),
+    bar: document.getElementById('bar'),
+    details: document.getElementById('details'),
+    tip: document.getElementById('tip'),
+    findings: document.getElementById('findings'),
+    model
+  })
 })
 </script>
 </body>
