@@ -124,7 +124,7 @@ call graph",
 		fontsize=11,
 		height=0.5,
 		label="dispatch_messages
-9 blocks, M=6, 1 loop",
+9 blocks, M=7, 1 loop",
 		penwidth=2,
 		pos="120.5,235",
 		shape=box,

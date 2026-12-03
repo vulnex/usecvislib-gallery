@@ -21,7 +21,7 @@
 <title>parse_packet</title>
 <path fill="#e2e8f0" stroke="#0f766e" stroke-width="2" d="M106.5,-113C106.5,-113 35.5,-113 35.5,-113 29.5,-113 23.5,-107 23.5,-101 23.5,-101 23.5,-89 23.5,-89 23.5,-83 29.5,-77 35.5,-77 35.5,-77 106.5,-77 106.5,-77 112.5,-77 118.5,-83 118.5,-89 118.5,-89 118.5,-101 118.5,-101 118.5,-107 112.5,-113 106.5,-113"/>
 <text text-anchor="middle" x="71" y="-98.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0f172a">parse_packet</text>
-<text text-anchor="middle" x="71" y="-86.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0f172a">7 blocks, M=3</text>
+<text text-anchor="middle" x="71" y="-86.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0f172a">7 blocks, M=4</text>
 </g>
 <!-- recv_header -->
 <g id="node2" class="node">

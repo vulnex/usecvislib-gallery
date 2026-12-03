@@ -26,7 +26,7 @@
 <title>check_login</title>
 <path fill="#e2e8f0" stroke="#0f766e" stroke-width="2" d="M83,-91C83,-91 12,-91 12,-91 6,-91 0,-85 0,-79 0,-79 0,-67 0,-67 0,-61 6,-55 12,-55 12,-55 83,-55 83,-55 89,-55 95,-61 95,-67 95,-67 95,-79 95,-79 95,-85 89,-91 83,-91"/>
 <text text-anchor="middle" x="47.5" y="-76.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0f172a">check_login</text>
-<text text-anchor="middle" x="47.5" y="-64.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0f172a">4 blocks, M=2</text>
+<text text-anchor="middle" x="47.5" y="-64.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0f172a">4 blocks, M=3</text>
 </g>
 <!-- find_user -->
 <g id="node2" class="node">

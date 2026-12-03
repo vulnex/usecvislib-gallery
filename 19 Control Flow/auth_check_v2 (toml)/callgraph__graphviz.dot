@@ -80,7 +80,7 @@ call graph",
 		fontsize=11,
 		height=0.5,
 		label="check_login
-5 blocks, M=3",
+5 blocks, M=4",
 		penwidth=2,
 		pos="47.5,113",
 		shape=box,
